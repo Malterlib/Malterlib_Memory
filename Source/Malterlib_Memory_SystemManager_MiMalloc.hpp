@@ -129,6 +129,14 @@ namespace NMib::NMemory
 			DMibMemoryReportAllocatorDelete(g_pMemoryManagerName, g_pMemoryManagerName);
 		}
 
+		// Other threads can be inside mimalloc at fork, so the child leaves their pages alone. The prepare and parent hooks
+		// take no mimalloc locks. Upstream expects a child of a multithreaded process to exec or exit. Continued allocation
+		// is best effort.
+		inline_always static void DMibCrossmoduleAPI fs_MemoryManager_ForkedChild(CMemoryManagerCrossModule *_pModule)
+		{
+			mi_process_forked_child();
+		}
+
 		inline_always static void * DMibCrossmoduleAPI fs_NonTracked_AllocWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size)
 		{
 			auto *pRet = mi_malloc(_Size);
