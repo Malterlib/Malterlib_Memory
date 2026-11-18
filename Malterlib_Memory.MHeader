@@ -231,7 +231,16 @@ Repository
 		!!CompileDialect "C"
 		Analyzer false
 
-		PreprocessorDefines += ["MI_STATS=0", "MI_PADDING=0", "MI_SECURE=0", "MI_MALLOC_OVERRIDE_TLS_SUPPORT=1", "MI_USE_RTLGENRANDOM=1"]
+		PreprocessorDefines += ["MI_STATS=0", "MI_PADDING=0", "MI_SECURE=0", "MI_USE_RTLGENRANDOM=1"]
+
+		// A fixed TLS slot lets mimalloc look up the thread heap quickly without allocating memory.
+		PreprocessorDefines += "MI_TLS_MODEL_FIXED=1"
+		{
+			&
+			{
+				PlatformFamily "macOS"
+			}
+		}
 	}
 	%Target "Lib_libmimalloc_mimalloc-static"
 	{
