@@ -320,7 +320,7 @@ namespace
 		CLowLevelGlobalState();
 		~CLowLevelGlobalState();
 
-		jmp_buf *f_GetJumpBuffer();
+		DMibReturnsThreadLocal jmp_buf *f_GetJumpBuffer();
 		void f_SetJumpBuffer(jmp_buf *_pBuffer);
 		umint f_GetRentrant();
 		void f_IncRentrant();
