@@ -918,8 +918,8 @@ namespace NMib::NMemory
 	{
 		if constexpr ((t_COptions::mc_nPreGuardBytes + t_COptions::mc_nPostGuardBytes) != 0)
 		{
-			CPreBlock *pOldPreBlock = ((CPreBlock *)_pMemory) - 1;
-			uint8 *pOldMemory = (uint8 *)_pMemory - pOldPreBlock->m_PreCheck;
+			CPreBlock const *pOldPreBlock = ((CPreBlock const *)_pMemory) - 1;
+			uint8 const *pOldMemory = (uint8 const *)_pMemory - pOldPreBlock->m_PreCheck;
 
 			umint AllocatorSize = CSuper::f_Size(pOldMemory);
 
@@ -943,8 +943,8 @@ namespace NMib::NMemory
 	{
 		if constexpr ((t_COptions::mc_nPreGuardBytes + t_COptions::mc_nPostGuardBytes) != 0)
 		{
-			CPreBlock *pOldPreBlock = ((CPreBlock *)_pMemory) - 1;
-			uint8 *pOldMemory = (uint8 *)_pMemory - pOldPreBlock->m_PreCheck;
+			CPreBlock const *pOldPreBlock = ((CPreBlock const *)_pMemory) - 1;
+			uint8 const *pOldMemory = (uint8 const *)_pMemory - pOldPreBlock->m_PreCheck;
 
 			umint AllocatorSize = CSuper::f_TrySize(pOldMemory);
 			if (!AllocatorSize)
@@ -970,8 +970,8 @@ namespace NMib::NMemory
 	{
 		if constexpr ((t_COptions::mc_nPreGuardBytes + t_COptions::mc_nPostGuardBytes) != 0)
 		{
-			CPreBlock *pOldPreBlock = ((CPreBlock *)_pMemory) - 1;
-			uint8 *pOldMemory = (uint8 *)_pMemory - pOldPreBlock->m_PreCheck;
+			CPreBlock const *pOldPreBlock = ((CPreBlock const *)_pMemory) - 1;
+			uint8 const *pOldMemory = (uint8 const *)_pMemory - pOldPreBlock->m_PreCheck;
 			return CSuper::f_Overhead(pOldMemory) + pOldPreBlock->m_PostCheck + pOldPreBlock->m_PreCheck;
 		}
 
