@@ -2292,6 +2292,21 @@ namespace
 	}
 }
 
+#ifdef DMemoryManagerIsSame
+namespace NMib::NMemory
+{
+	void fg_ReturnMainHeapCheckout()
+	{
+#	if DMibConfig_MalterlibMemoryManager_NeedDualPageSize
+		if (g_bMainHeapIsSmall)
+			DMainHeapSmall->f_LazyReturnCheckout();
+		else
+#	endif
+			DMainHeapMax->f_LazyReturnCheckout();
+	}
+}
+#endif
+
 namespace
 {
 #ifdef DMemoryManagerIsSame
@@ -2331,12 +2346,7 @@ namespace
 		}
 #		endif
 #	endif
-#	if DMibConfig_MalterlibMemoryManager_NeedDualPageSize
-		if (g_bMainHeapIsSmall)
-			DMainHeapSmall->f_LazyReturnCheckout();
-		else
-#	endif
-			DMainHeapMax->f_LazyReturnCheckout();
+		fg_ReturnMainHeapCheckout();
 
 		return true;
 	}

@@ -5,6 +5,10 @@
 
 namespace NMib::NMemory
 {
+#if defined(DPlatformFamily_macOS) && defined(DMibConfig_OverrideSystemMalloc) && defined(DMibConfig_MemoryManager_UseMalterlib)
+	void fg_ReturnMainHeapCheckout();
+#endif
+
 	template <typename t_CParams>
 	struct TCMemoryManagerNumaArenaBackgroundCleanup
 	{

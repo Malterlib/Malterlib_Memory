@@ -153,6 +153,11 @@ namespace NMib::NMemory
 							NextCleanup = Time + LifeTime;
 						}
 
+#if defined(DPlatformFamily_macOS) && defined(DMibConfig_OverrideSystemMalloc) && defined(DMibConfig_MemoryManager_UseMalterlib)
+						// A secondary heap's worker can also hold a main heap arena. Return it without
+						// reading the zone list, which shutdown holds while joining cleanup threads.
+						fg_ReturnMainHeapCheckout();
+#endif
 						if (bNeedUpdate)
 							_pThread->m_EventWantQuit.f_WaitTimeout(WaitTime);
 						else
