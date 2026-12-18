@@ -134,6 +134,16 @@ extern "C"
 
 	module_export void free(void *_pMemory) __THROW
 	{
+#ifndef DMibInitInPreInitArray
+		// glibc 2.44 frees null from newlocale in the static initialization of libstdc++, before anything was allocated. Freeing
+		// keeps errno, which creating the system can change
+		if (!NMib::g_bCreatedSystem)
+		{
+			int Errno = errno;
+			NMib::NSys::fg_CreateSystem();
+			errno = Errno;
+		}
+#endif
 		DMibMemLightweightTrackAddFlagsLowLevelScope(EMemoryReportLightweightScopeFlag_InCScope);
 		DMibFastCheck(NMib::g_bCanUseSystemMalloc);
 		NMib::NMemory::CAllocator_NonTrackedHeap::f_FreeNoSize(_pMemory);
@@ -141,6 +151,16 @@ extern "C"
 
 	module_export void cfree(void *_pMemory) __THROW
 	{
+#ifndef DMibInitInPreInitArray
+		// glibc 2.44 frees null from newlocale in the static initialization of libstdc++, before anything was allocated. Freeing
+		// keeps errno, which creating the system can change
+		if (!NMib::g_bCreatedSystem)
+		{
+			int Errno = errno;
+			NMib::NSys::fg_CreateSystem();
+			errno = Errno;
+		}
+#endif
 		DMibMemLightweightTrackAddFlagsLowLevelScope(EMemoryReportLightweightScopeFlag_InCScope);
 		DMibFastCheck(NMib::g_bCanUseSystemMalloc);
 		NMib::NMemory::CAllocator_NonTrackedHeap::f_FreeNoSize(_pMemory);
