@@ -110,7 +110,7 @@ namespace NMib::NMemory
 		void *f_AllocAlignedWithSizeInline(umint &_Size, umint _Alignment);
 		inline_never void *f_AllocAligned(umint _Size, umint _Alignment);
 		void *f_AllocAlignedInline(umint _Size, umint _Alignment);
-		void f_AllocBatch(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
+		void f_AllocBatch(umint _Size, umint _Alignment, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 		void *f_Realloc(void *_pMemory, umint &_Size, umint _OldSize);
 		void *f_ReallocInline(void *_pMemory, umint &_Size, umint _OldSize);
 		void *f_Resize(void *_pMemory, umint &_Size, umint _OldSize);
@@ -197,7 +197,7 @@ namespace NMib::NMemory
 		friend struct TCMemoryManagerLimitedTemporaryReturn;
 
 		void *fp_AllocAlignedSlowPath(umint &_Size, umint _Alignment);
-		void fp_AllocBatchSlowPath(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
+		void fp_AllocBatchSlowPath(umint _Size, umint _Alignment, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void fp_FreeSlowPath(void *_pMemory, umint _Size);
 
@@ -211,8 +211,14 @@ namespace NMib::NMemory
 		void *fp_AllocWithCheckout(umint &_Size, TCMemoryManagerThreadLocal<t_CParams> &_LocalArena);
 		void *fp_AllocWithTempCheckout(umint &_Size);
 
-		void fp_AllocBatchWithCheckout(umint _Size, TCMemoryManagerThreadLocal<t_CParams> &_LocalArena, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
-		void fp_AllocBatchWithTempCheckout(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
+		void fp_AllocBatchWithCheckout
+			(
+				umint _Size
+				, TCMemoryManagerThreadLocal<t_CParams> &_LocalArena
+				, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+			)
+		;
+		void fp_AllocBatchWithTempCheckout(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void fp_ProcessArenaMessages();
 

@@ -41,7 +41,7 @@ namespace NMib::NMemory
 		fp32 f_Overhead(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
 
 		void *f_AllocWithSize(umint &_Size);
-		void f_AllocBatch(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
+		void f_AllocBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		bool f_CheckFree(EMemoryManagerCheckFlag _Flags);
 
@@ -273,7 +273,7 @@ namespace NMib::NMemory
 
 		void *fp_AllocSmallSize(umint &_Size);
 
-		void fp_AllocSmallSizeBatch(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
+		void fp_AllocSmallSizeBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void *fp_AllocNormalUncached(CNormalFreeStoreList *_pList, CNormalFreeStoreCurrent *_pCurrent, umint _AlignedSize, umint _SubIndex, umint _SlabBucket);
 		void *fp_AllocNormal(umint &_Size);
@@ -314,7 +314,7 @@ namespace NMib::NMemory
 		static bool fsp_BitmapAdvanceCurrentWord(CNormalFreeStoreCurrent &_Current, umint _AlignedSize);
 		static bool fsp_BitmapFreeBlock(CMemoryManagerSubSlabFreeBits &_Bits, uint8 *_pBase, void *_pMemory, umint _AlignedSize, umint _SlabType, umint _SlabBucket, umint _nBlocks);
 
-		void fp_AllocNormalBatch(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
+		void fp_AllocNormalBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void fp_SlabHasGarbageInline(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_SlabHasGarbage(TCMemoryManagerSlabShared<t_CParams> *_pSlab);

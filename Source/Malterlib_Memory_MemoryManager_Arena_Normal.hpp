@@ -701,7 +701,11 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_AllocNormalBatch(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_AllocNormalBatch
+		(
+			umint _Size
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		CNormalFreeStoreList *pList;
 		umint Size;

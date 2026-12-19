@@ -16,7 +16,11 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_AllocSmallSizeBatch(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_AllocSmallSizeBatch
+		(
+			umint _Size
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		DMibMemLightweightTrack(auto *pLocalArena = mp_pMemoryManager->mp_LocalArena.f_TryGet(););
 

@@ -78,7 +78,12 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CSuper>
-	void TCMemoryManagerTracked<t_CSuper, void>::f_AllocBatch(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	void TCMemoryManagerTracked<t_CSuper, void>::f_AllocBatch
+		(
+			umint _Size
+			, umint _Alignment
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		struct CFunctorOptions
 		{
@@ -113,7 +118,7 @@ namespace NMib::NMemory
 		(
 			umint _Size
 			, umint _Alignment
-			, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
 			, ch8 const *_pFile
 			, uint32 _Line
 			, EHeapDebugFlag _Flags
@@ -368,7 +373,12 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CSuper, typename t_CAllocationInfo>
-	void TCMemoryManagerTracked<t_CSuper, t_CAllocationInfo>::f_AllocBatch(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	void TCMemoryManagerTracked<t_CSuper, t_CAllocationInfo>::f_AllocBatch
+		(
+			umint _Size
+			, umint _Alignment
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		struct CFunctorOptions
 		{
@@ -429,7 +439,7 @@ namespace NMib::NMemory
 		(
 			umint _Size
 			, umint _Alignment
-			, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
 			, ch8 const *_pFile
 			, uint32 _Line
 			, EHeapDebugFlag _Flags

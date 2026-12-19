@@ -542,7 +542,7 @@ namespace NMib::NMemory
 		(
 			umint _Size
 			, TCMemoryManagerThreadLocal<t_CParams> &_LocalArena
-			, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
 		)
 	{
 		if (mp_bCanDoLazyCheckout && !_LocalArena.m_TemporaryReturnCheckoutCount) [[unlikely]]
@@ -557,7 +557,11 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManager<t_CParams>::fp_AllocBatchWithTempCheckout(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	inline_never void TCMemoryManager<t_CParams>::fp_AllocBatchWithTempCheckout
+		(
+			umint _Size
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		TCMemoryManagerThreadLocal<t_CParams> TempArena{fp_GetAnyNumaArena()};
 		fp_CheckoutHelper(TempArena);
@@ -894,7 +898,12 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManager<t_CParams>::fp_AllocBatchSlowPath(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	inline_never void TCMemoryManager<t_CParams>::fp_AllocBatchSlowPath
+		(
+			umint _Size
+			, umint _Alignment
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		auto *pLocalArena = mp_LocalArena.f_TryGet();
 		if (_Size <= t_CParams::mc_MaxSlabAllocSize)
@@ -1047,7 +1056,12 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	void TCMemoryManager<t_CParams>::f_AllocBatch(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
+	void TCMemoryManager<t_CParams>::f_AllocBatch
+		(
+			umint _Size
+			, umint _Alignment
+			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
+		)
 	{
 		_Size = NPrivate::fg_AlignAllocationSizeOrThrow(_Size, _Alignment);
 
