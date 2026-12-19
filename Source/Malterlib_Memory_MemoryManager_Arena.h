@@ -40,7 +40,7 @@ namespace NMib::NMemory
 		umint f_Size(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
 		fp32 f_Overhead(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
 
-		void *f_AllocWithSize(umint &_Size);
+		DMibFreshStorage void *f_AllocWithSize(umint &_Size);
 		void f_AllocBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		bool f_CheckFree(EMemoryManagerCheckFlag _Flags);
@@ -255,7 +255,7 @@ namespace NMib::NMemory
 		TCMemoryManagerSlabShared<t_CParams> *fp_NewSlab(uint32 _SlabType, uint32 _SizeType);
 
 		template <umint tf_Size>
-		TCMemoryManagerSubSlab_SmallSize<t_CParams, tf_Size> *fp_AllocSmallNoSlab();
+		DMibFreshStorage TCMemoryManagerSubSlab_SmallSize<t_CParams, tf_Size> *fp_AllocSmallNoSlab();
 
 		template <umint tf_Size>
 		static void *fsp_AllocSmall(TCMemoryManagerArena *_pThis);
@@ -271,12 +271,12 @@ namespace NMib::NMemory
 
 		static umint fsp_GetSlabTypeFromSizeSmall(umint &o_Size);
 
-		void *fp_AllocSmallSize(umint &_Size);
+		DMibFreshStorage void *fp_AllocSmallSize(umint &_Size);
 
 		void fp_AllocSmallSizeBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
-		void *fp_AllocNormalUncached(CNormalFreeStoreList *_pList, CNormalFreeStoreCurrent *_pCurrent, umint _AlignedSize, umint _SubIndex, umint _SlabBucket);
-		void *fp_AllocNormal(umint &_Size);
+		DMibFreshStorage void *fp_AllocNormalUncached(CNormalFreeStoreList *_pList, CNormalFreeStoreCurrent *_pCurrent, umint _AlignedSize, umint _SubIndex, umint _SlabBucket);
+		DMibFreshStorage void *fp_AllocNormal(umint &_Size);
 
 		// Sub-slab store helpers
 		static void fsp_GetCarveRange(uint8 *_pSubSlabStart, umint _AlignedSize, umint _SlabType, umint _SlabBucket, umint &o_StartOffset, umint &o_EndOffset);

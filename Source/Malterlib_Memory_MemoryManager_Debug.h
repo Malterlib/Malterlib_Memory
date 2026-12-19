@@ -137,12 +137,12 @@ namespace NMib::NMemory
 
 		~TCMemoryManagerDebug();
 
-		void *f_AllocWithSize(umint &_Size);
-		void *f_Alloc(umint _Size);
-		void *f_AllocWithSizeInline(umint &_Size);
-		void *f_AllocAlignedWithSize(umint &_Size, umint _Alignment);
-		void *f_AllocAligned(umint _Size, umint _Alignment);
-		void *f_AllocAlignedWithSizeInline(umint &_Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocWithSize(umint &_Size);
+		DMibFreshStorage void *f_Alloc(umint _Size);
+		DMibFreshStorage void *f_AllocWithSizeInline(umint &_Size);
+		DMibFreshStorage void *f_AllocAlignedWithSize(umint &_Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocAligned(umint _Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocAlignedWithSizeInline(umint &_Size, umint _Alignment);
 		void f_AllocBatch(umint _Size, umint _Alignment, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void *f_Realloc(void *_pMemory, umint &_Size, umint _OldSize);
@@ -155,8 +155,8 @@ namespace NMib::NMemory
 		void f_FreeNoSizeInline(void *_pMemory);
 		void f_FreeNoSize(void *_pMemory);
 
-		void *f_AllocWithSizeDebug(umint &_Size, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
-		void *f_AllocAlignedWithSizeDebug(umint &_Size, umint _Alignment, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
+		DMibFreshStorage void *f_AllocWithSizeDebug(umint &_Size, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
+		DMibFreshStorage void *f_AllocAlignedWithSizeDebug(umint &_Size, umint _Alignment, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
 		void f_AllocBatchDebug
 			(
 				umint _Size

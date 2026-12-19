@@ -71,8 +71,16 @@ namespace NMib::NMemory
 			)
 		;
 
-		static void * DMibCrossmoduleAPI fs_AllocWithSizeDebug(CMemoryManagerCrossModule *_pModule, umint &_Size, DMibKeepsArgument ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
-		static void * DMibCrossmoduleAPI fs_AllocAlignedWithSizeDebug
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocWithSizeDebug
+			(
+				CMemoryManagerCrossModule *_pModule
+				, umint &_Size
+				, DMibKeepsArgument ch8 const *_pFile
+				, aint _Line
+				, EHeapDebugFlag _Flags
+			)
+		;
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocAlignedWithSizeDebug
 			(
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
@@ -113,8 +121,8 @@ namespace NMib::NMemory
 		static umint DMibCrossmoduleAPI fs_NonTracked_SizePadded(CMemoryManagerCrossModule *_pModule, umint _Size);
 		static fp32 DMibCrossmoduleAPI fs_NonTracked_Overhead(CMemoryManagerCrossModule *_pModule, void const *_pBlock);
 
-		static void * DMibCrossmoduleAPI fs_NonTracked_AllocWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size);
-		static void * DMibCrossmoduleAPI fs_NonTracked_AllocAlignedWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size, umint _Alignment);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_NonTracked_AllocWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_NonTracked_AllocAlignedWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size, umint _Alignment);
 
 		static void * DMibCrossmoduleAPI fs_NonTracked_Realloc(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags);
 		static void * DMibCrossmoduleAPI fs_NonTracked_Resize(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags);
@@ -162,7 +170,7 @@ namespace NMib::NMemory
 			)
 		;
 
-		static void * DMibCrossmoduleAPI fs_NonTracked_AllocWithSizeDebug
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_NonTracked_AllocWithSizeDebug
 			(
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
@@ -195,7 +203,7 @@ namespace NMib::NMemory
 				, EAllocationFlag _AllocFlags
 			)
 		;
-		static void * DMibCrossmoduleAPI fs_NonTracked_AllocAlignedWithSizeDebug
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_NonTracked_AllocAlignedWithSizeDebug
 			(
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
@@ -208,12 +216,12 @@ namespace NMib::NMemory
 
 		static bool DMibCrossmoduleAPI fs_ReportingLeaks(CMemoryManagerCrossModule *_pModule);
 
-		static void * DMibCrossmoduleAPI fs_Alloc(CMemoryManagerCrossModule *_pModule, umint _Size);
-		static void * DMibCrossmoduleAPI fs_AllocInitZero(CMemoryManagerCrossModule *_pModule, umint _Size);
-		static void * DMibCrossmoduleAPI fs_AllocAligned(CMemoryManagerCrossModule *_pModule, umint _Size, umint _Align);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_Alloc(CMemoryManagerCrossModule *_pModule, umint _Size);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocInitZero(CMemoryManagerCrossModule *_pModule, umint _Size);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocAligned(CMemoryManagerCrossModule *_pModule, umint _Size, umint _Align);
 
-		static void * DMibCrossmoduleAPI fs_NonTracked_Alloc(CMemoryManagerCrossModule *_pModule, umint _Size);
-		static void * DMibCrossmoduleAPI fs_NonTracked_AllocAligned(CMemoryManagerCrossModule *_pModule, umint _Size, umint _Alignment);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_NonTracked_Alloc(CMemoryManagerCrossModule *_pModule, umint _Size);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_NonTracked_AllocAligned(CMemoryManagerCrossModule *_pModule, umint _Size, umint _Alignment);
 
 		static bool DMibCrossmoduleAPI fs_AllocHasDeterministicSize(CMemoryManagerCrossModule *_pModule);
 		static EMemoryManagerFeatureFlag DMibCrossmoduleAPI fs_MemoryManagerFeatures(CMemoryManagerCrossModule *_pModule);
@@ -226,9 +234,9 @@ namespace NMib::NMemory
 		static void DMibCrossmoduleAPI fs_CreateNonTrackedMemoryManager(CMemoryManagerCrossModule *_pModule);
 		static void DMibCrossmoduleAPI fs_DestroyNonTrackedMemoryManager(CMemoryManagerCrossModule *_pModule);
 
-		static void * DMibCrossmoduleAPI fs_AllocWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size);
-		static void * DMibCrossmoduleAPI fs_AllocInitZeroWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size);
-		static void * DMibCrossmoduleAPI fs_AllocAlignedWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size, umint _Align);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocInitZeroWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size);
+		DMibFreshStorage static void * DMibCrossmoduleAPI fs_AllocAlignedWithSize(CMemoryManagerCrossModule *_pModule, umint &_Size, umint _Align);
 
 		static void * DMibCrossmoduleAPI fs_Realloc(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags);
 		static void * DMibCrossmoduleAPI fs_Resize(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags);

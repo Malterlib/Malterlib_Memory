@@ -102,14 +102,14 @@ namespace NMib::NMemory
 		void f_CanDoLazyCheckout();
 
 		void f_SetNumaNode(ENumaNode _NumaNode);
-		void *f_AllocWithSize(umint &_Size);
-		void *f_AllocWithSizeInline(umint &_Size);
-		void *f_Alloc(umint _Size);
-		void *f_AllocInline(umint _Size);
-		void *f_AllocAlignedWithSize(umint &_Size, umint _Alignment);
-		void *f_AllocAlignedWithSizeInline(umint &_Size, umint _Alignment);
-		inline_never void *f_AllocAligned(umint _Size, umint _Alignment);
-		void *f_AllocAlignedInline(umint _Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocWithSize(umint &_Size);
+		DMibFreshStorage void *f_AllocWithSizeInline(umint &_Size);
+		DMibFreshStorage void *f_Alloc(umint _Size);
+		DMibFreshStorage void *f_AllocInline(umint _Size);
+		DMibFreshStorage void *f_AllocAlignedWithSize(umint &_Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocAlignedWithSizeInline(umint &_Size, umint _Alignment);
+		DMibFreshStorage inline_never void *f_AllocAligned(umint _Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocAlignedInline(umint _Size, umint _Alignment);
 		void f_AllocBatch(umint _Size, umint _Alignment, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 		void *f_Realloc(void *_pMemory, umint &_Size, umint _OldSize);
 		void *f_ReallocInline(void *_pMemory, umint &_Size, umint _OldSize);
@@ -196,7 +196,7 @@ namespace NMib::NMemory
 		template <typename t_CParams2>
 		friend struct TCMemoryManagerLimitedTemporaryReturn;
 
-		void *fp_AllocAlignedSlowPath(umint &_Size, umint _Alignment);
+		DMibFreshStorage void *fp_AllocAlignedSlowPath(umint &_Size, umint _Alignment);
 		void fp_AllocBatchSlowPath(umint _Size, umint _Alignment, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void fp_FreeSlowPath(void *_pMemory, umint _Size);
@@ -208,8 +208,8 @@ namespace NMib::NMemory
 
 		TCMemoryManagerCheckoutLight<t_CParams> fp_Checkout(TCMemoryManagerThreadLocal<t_CParams> &_ThreadLocal);
 
-		void *fp_AllocWithCheckout(umint &_Size, TCMemoryManagerThreadLocal<t_CParams> &_LocalArena);
-		void *fp_AllocWithTempCheckout(umint &_Size);
+		DMibFreshStorage void *fp_AllocWithCheckout(umint &_Size, TCMemoryManagerThreadLocal<t_CParams> &_LocalArena);
+		DMibFreshStorage void *fp_AllocWithTempCheckout(umint &_Size);
 
 		void fp_AllocBatchWithCheckout
 			(

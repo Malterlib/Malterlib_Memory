@@ -30,7 +30,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction inline_always static bool f_CanProtect();
 		DMibNamedAsMemberFunction inline_always static bool f_DeterministicSize();
 		DMibNamedAsMemberFunction inline_always only_parameters_aliased static void f_Protect(void *_pMem, umint _Size, uaint _Protect);
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocWithSizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocWithSizeDebug
 			(
 				umint &_Size
 				, DMibKeepsArgument ch8 const *_pFile
@@ -41,7 +41,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocDebug
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocDebug
 			(
 				umint _Size
 				, DMibKeepsArgument ch8 const *_pFile
@@ -52,7 +52,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocWithSize
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocWithSize
 			(
 				umint &_Size
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -60,14 +60,14 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like void *f_Alloc
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like void *f_Alloc
 			(
 				umint _Size
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocAlignedWithSize
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocAlignedWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -76,7 +76,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocAligned
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_AllocAligned
 			(
 				umint _Size
 				, umint _Alignment

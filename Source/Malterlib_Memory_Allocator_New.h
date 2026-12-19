@@ -43,8 +43,8 @@ namespace NMib
 
 namespace NMib::NMemory
 {
-	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_Alloc(umint _Size);
-	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocAligned(umint _Size, umint _Align);
+	DMibFreshStorage DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_Alloc(umint _Size);
+	DMibFreshStorage DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocAligned(umint _Size, umint _Align);
 	DMibMemory_MemoryManagerExport only_parameters_aliased void fg_Free(void *_pMemory, umint _Size);
 	DMibMemory_MemoryManagerExport only_parameters_aliased void fg_FreeNoSize(void *_pMemory);
 
@@ -68,7 +68,7 @@ namespace NMib::NMemory
 	;
 #else
 	only_parameters_aliased malloc_like static inline_small void *fg_AllocDebug(umint _Size, DMibKeepsArgument ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags = EHeapDebugFlag_None);
-	only_parameters_aliased malloc_like static inline_small auto fg_AllocAlignedDebug
+	DMibFreshStorage only_parameters_aliased malloc_like static inline_small auto fg_AllocAlignedDebug
 		(
 			umint _Size
 			, umint _Align

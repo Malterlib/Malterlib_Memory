@@ -35,8 +35,8 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static bool f_CanProtect();
 		DMibNamedAsMemberFunction static bool f_DeterministicSize();
 		DMibNamedAsMemberFunction static void f_Protect(void *_pMem, umint _Size, uaint _Protect);
-		DMibNamedAsMemberFunction static void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibNamedAsMemberFunction static void *f_AllocAlignedWithSize
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_AllocAlignedWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -44,8 +44,15 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibNamedAsMemberFunction static void *f_AllocAligned(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_AllocAligned
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		DMibNamedAsMemberFunction static void f_AllocBatch
 			(
 				umint _Size
@@ -67,7 +74,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static auto f_AllocWithSizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocWithSizeDebug
 			(
 				umint &_Size
 				, DMibKeepsArgument ch8 const *_pFile
@@ -78,7 +85,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static auto f_AllocAlignedWithSizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocAlignedWithSizeDebug
 			(
 				umint &_Size
 				, umint _Alignment
@@ -90,7 +97,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static auto f_AllocDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocDebug
 			(
 				umint _Size
 				, DMibKeepsArgument ch8 const *_pFile
@@ -101,7 +108,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static auto f_AllocAlignedDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocAlignedDebug
 			(
 				umint _Size
 				, umint _Alignment
@@ -219,8 +226,8 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static bool f_CanProtect();
 		DMibNamedAsMemberFunction static bool f_DeterministicSize();
 		DMibNamedAsMemberFunction static void f_Protect(void *_pMem, umint _Size, uaint _Protect);
-		DMibNamedAsMemberFunction static void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibNamedAsMemberFunction static void *f_AllocAlignedWithSize
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_AllocAlignedWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -228,8 +235,15 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibNamedAsMemberFunction static void *f_AllocAligned(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_AllocAligned
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		DMibNamedAsMemberFunction static void f_AllocBatch
 			(
 				umint _Size
@@ -251,7 +265,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static auto f_AllocWithSizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocWithSizeDebug
 			(
 				umint &_Size
 				, DMibKeepsArgument ch8 const *_pFile
@@ -262,7 +276,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static auto f_AllocAlignedWithSizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocAlignedWithSizeDebug
 			(
 				umint &_Size
 				, umint _Alignment
@@ -274,7 +288,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static auto f_AllocDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocDebug
 			(
 				umint _Size
 				, DMibKeepsArgument ch8 const *_pFile
@@ -285,7 +299,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static auto f_AllocAlignedDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_AllocAlignedDebug
 			(
 				umint _Size
 				, umint _Alignment

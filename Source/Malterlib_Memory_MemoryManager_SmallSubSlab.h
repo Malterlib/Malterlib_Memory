@@ -27,7 +27,7 @@ namespace NMib::NMemory
 		TCMemoryManagerSubSlab_SmallSizeShared(umint _AllocSize);
 
 		uint8 *f_GetArray();
-		void *f_Alloc(bool &_bFull);
+		DMibFreshStorage void *f_Alloc(bool &_bFull);
 		ESmallState f_Free(void *_pAlloc, umint _iAlloc);
 		void f_OnAlloc(TCMemoryManagerArena<t_CParams> &_Arena, void *_pAlloc);
 		void f_OnFree(TCMemoryManagerArena<t_CParams> &_Arena, void *_pAlloc);
@@ -85,7 +85,7 @@ namespace NMib::NMemory
 		TCMemoryManagerSubSlab_SmallSize();
 
 		uint8 *f_GetArray();
-		void *f_Alloc(bool &_bFull);
+		DMibFreshStorage void *f_Alloc(bool &_bFull);
 		ESmallState f_Free(void *_pAlloc);
 		void f_OnAlloc(TCMemoryManagerArena<t_CParams> &_Arena, void *_pAlloc);
 		void f_OnFree(TCMemoryManagerArena<t_CParams> &_Arena, void *_pAlloc);

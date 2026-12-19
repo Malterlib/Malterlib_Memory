@@ -35,7 +35,7 @@ namespace NMib::NMemory
 #endif
 
 		NThread::CMutual &f_GetLock();
-		void *f_AllocWithSize(umint &_Size, umint _Alignment);
+		DMibFreshStorage void *f_AllocWithSize(umint &_Size, umint _Alignment);
 		void f_Free(void *_pBlock, umint _Size);
 		void f_FreeNoSize(void *_pBlock);
 		umint f_Size(void const *_pBlock) const;
