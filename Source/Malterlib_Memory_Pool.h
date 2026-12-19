@@ -145,7 +145,7 @@ namespace NMib::NMemory
 
 			struct CCompare
 			{
-				inline_small void const *operator () (TCChunk const &_Node) const;
+				inline_small void const *operator () (DMibReturnsPart() TCChunk const &_Node) const;
 			};
 
 			inline_large TCChunk(umint _Size);
@@ -338,7 +338,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static inline_small auto f_AllocWithSizeDebug
 			(
 				umint _Size
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -358,7 +358,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static inline_small auto f_AllocDebug
 			(
 				umint _Size
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -398,7 +398,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -420,7 +420,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -506,7 +506,7 @@ namespace NMib::NMemory
 		inline_small auto f_AllocWithSizeDebug
 			(
 				umint _Size
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -519,7 +519,7 @@ namespace NMib::NMemory
 		inline_small auto f_AllocDebug
 			(
 				umint _Size
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -544,7 +544,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -558,7 +558,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -610,7 +610,7 @@ namespace NMib::NMemory
 		inline_small auto f_AllocWithSizeDebug
 			(
 				umint _Size
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -623,7 +623,7 @@ namespace NMib::NMemory
 		inline_small auto f_AllocDebug
 			(
 				umint _Size
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -648,7 +648,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -662,7 +662,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, ch8 const *_pFile
+				, DMibKeepsArgument ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None

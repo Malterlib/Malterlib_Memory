@@ -49,19 +49,35 @@ namespace NMib::NMemory
 	DMibMemory_MemoryManagerExport only_parameters_aliased void fg_FreeNoSize(void *_pMemory);
 
 #if DMibConfig_MalterlibMemoryManager_Debug
-	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocDebug(umint _Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags = EHeapDebugFlag_None);
+	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocDebug
+		(
+			umint _Size
+			, DMibKeepsArgument ch8 const *_pFile
+			, aint _Line
+			, EHeapDebugFlag _Flags = EHeapDebugFlag_None
+		)
+	;
 	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocAlignedDebug
 		(
 			umint _Size
 			, umint _Align
-			, ch8 const *_pFile
+			, DMibKeepsArgument ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 		)
 	;
 #else
-	only_parameters_aliased malloc_like static inline_small void *fg_AllocDebug(umint _Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags = EHeapDebugFlag_None);
-	only_parameters_aliased malloc_like static inline_small void *fg_AllocAlignedDebug(umint _Size, umint _Align, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags = EHeapDebugFlag_None);
+	only_parameters_aliased malloc_like static inline_small void *fg_AllocDebug(umint _Size, DMibKeepsArgument ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags = EHeapDebugFlag_None);
+	only_parameters_aliased malloc_like static inline_small auto fg_AllocAlignedDebug
+		(
+			umint _Size
+			, umint _Align
+			, DMibKeepsArgument ch8 const *_pFile
+			, aint _Line
+			, EHeapDebugFlag _Flags = EHeapDebugFlag_None
+		)
+		-> void *
+	;
 #endif
 }
 
@@ -151,96 +167,118 @@ only_parameters_aliased malloc_like inline_always void *operator new
 	(
 		std::size_t _Size
 		, std::align_val_t _Alignment
-		, ch8 const *_pFile
+		, DMibKeepsArgument ch8 const *_pFile
 		, NMib::CLineNumber const &_Line
 		, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None
 	)
 ;
 only_parameters_aliased malloc_like inline_always void *operator new[]
-	(std::size_t _Size, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
+	(std::size_t _Size, std::align_val_t _Alignment, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
 ;
 only_parameters_aliased malloc_like inline_always void *operator new
 	(
 		std::size_t _Size
-		, ch8 const *_pFile
+		, DMibKeepsArgument ch8 const *_pFile
 		, NMib::CLineNumber const &_Line
 		, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None
 	)
 ;
 only_parameters_aliased malloc_like inline_always void *operator new[]
-	(std::size_t _Size, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
+	(std::size_t _Size, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
 ;
-only_parameters_aliased inline_always void operator delete (void *_pToDelete, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
-only_parameters_aliased inline_always void operator delete (void *_pToDelete, size_t _Size, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
+only_parameters_aliased inline_always void operator delete (void *_pToDelete, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
+only_parameters_aliased inline_always void operator delete (void *_pToDelete, size_t _Size, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags)
+	noexcept
+;
 only_parameters_aliased inline_always void operator delete
 	(
 		void *_pToDelete
 		, size_t _Size
 		, std::align_val_t _Alignment
-		, ch8 const *_pFile
+		, DMibKeepsArgument ch8 const *_pFile
 		, NMib::CLineNumber const &_Line
 		, NMib::EHeapDebugFlag _Flags
 	)
 	noexcept
 ;
-only_parameters_aliased inline_always void operator delete (void *_pToDelete, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags)
+only_parameters_aliased inline_always void operator delete
+	(
+		void *_pToDelete
+		, std::align_val_t _Alignment
+		, DMibKeepsArgument ch8 const *_pFile
+		, NMib::CLineNumber const &_Line
+		, NMib::EHeapDebugFlag _Flags
+	)
 	noexcept
 ;
-only_parameters_aliased inline_always void operator delete[] (void *_pToDelete, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
-only_parameters_aliased inline_always void operator delete[] (void *_pToDelete, size_t _Size, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
+only_parameters_aliased inline_always void operator delete[] (void *_pToDelete, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
 only_parameters_aliased inline_always void operator delete[]
-	(void *_pToDelete, size_t _Size, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
+	(void *_pToDelete, size_t _Size, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
 ;
 only_parameters_aliased inline_always void operator delete[]
-	(void *_pToDelete, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
+	(void *_pToDelete, size_t _Size, std::align_val_t _Alignment, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
+;
+only_parameters_aliased inline_always void operator delete[]
+	(void *_pToDelete, std::align_val_t _Alignment, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
 ;
 #	else
 only_parameters_aliased malloc_like inline_always void *operator new
 	(
 		std::size_t _Size
 		, std::align_val_t _Alignment
-		, ch8 const *_pFile
+		, DMibKeepsArgument ch8 const *_pFile
 		, NMib::CLineNumber const &_Line
 		, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None
 	)
 ;
 only_parameters_aliased malloc_like inline_always void *operator new[]
-	(std::size_t _Size, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
+	(std::size_t _Size, std::align_val_t _Alignment, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
 ;
 only_parameters_aliased malloc_like inline_always void *operator new
 	(
 		std::size_t _Size
-		, ch8 const *_pFile
+		, DMibKeepsArgument ch8 const *_pFile
 		, NMib::CLineNumber const &_Line
 		, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None
 	)
 ;
 only_parameters_aliased malloc_like inline_always void *operator new[]
-	(std::size_t _Size, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
+	(std::size_t _Size, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags = NMib::EHeapDebugFlag_None)
 ;
-only_parameters_aliased inline_always void operator delete (void *_pToDelete, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
-only_parameters_aliased inline_always void operator delete (void *_pToDelete, size_t _Size, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
+only_parameters_aliased inline_always void operator delete (void *_pToDelete, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
+only_parameters_aliased inline_always void operator delete (void *_pToDelete, size_t _Size, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags)
+	noexcept
+;
 only_parameters_aliased inline_always void operator delete
 	(
 		void *_pToDelete
 		, size_t _Size
 		, std::align_val_t _Alignment
-		, ch8 const *_pFile
+		, DMibKeepsArgument ch8 const *_pFile
 		, NMib::CLineNumber const &_Line
 		, NMib::EHeapDebugFlag _Flags
 	)
 	noexcept
 ;
-only_parameters_aliased inline_always void operator delete (void *_pToDelete, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags)
+only_parameters_aliased inline_always void operator delete
+	(
+		void *_pToDelete
+		, std::align_val_t _Alignment
+		, DMibKeepsArgument ch8 const *_pFile
+		, NMib::CLineNumber const &_Line
+		, NMib::EHeapDebugFlag _Flags
+	)
 	noexcept
 ;
-only_parameters_aliased inline_always void operator delete[] (void *_pToDelete, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
-only_parameters_aliased inline_always void operator delete[] (void *_pToDelete, size_t _Size, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
+only_parameters_aliased inline_always void operator delete[] (void *_pToDelete, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept;
 only_parameters_aliased inline_always void operator delete[]
-	(void *_pToDelete, size_t _Size, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
+	(void *_pToDelete, size_t _Size, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
 ;
 only_parameters_aliased inline_always void operator delete[]
-	(void *_pToDelete, std::align_val_t _Alignment, ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
+	(void *_pToDelete, size_t _Size, std::align_val_t _Alignment, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
+;
+only_parameters_aliased inline_always void operator delete[]
+	(void *_pToDelete, std::align_val_t _Alignment, DMibKeepsArgument ch8 const *_pFile, NMib::CLineNumber const &_Line, NMib::EHeapDebugFlag _Flags) noexcept
 ;
 #	endif
 #endif

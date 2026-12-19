@@ -299,7 +299,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CAllocator, umint t_DataSize, umint t_Alignment>
-	inline void const *CPoolType_FreeableSmall::TCChunk<t_CAllocator, t_DataSize, t_Alignment>::CCompare::operator () (TCChunk const &_Node) const
+	inline void const *CPoolType_FreeableSmall::TCChunk<t_CAllocator, t_DataSize, t_Alignment>::CCompare::operator () (DMibReturnsPart() TCChunk const &_Node) const
 	{
 		return (void const *)(&_Node);
 	}
