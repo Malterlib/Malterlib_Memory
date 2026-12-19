@@ -19,7 +19,7 @@ namespace NMib::NMemory
 	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocInitZeroWithSize(umint &_Size);
 	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocInitZero(umint _Size);
 	DMibMemory_MemoryManagerExport only_parameters_aliased malloc_like void *fg_AllocAlignedWithSize(umint &_Size, umint _Align);
-	DMibMemory_MemoryManagerExport only_parameters_aliased void fg_AllocBatch
+	DMibUnverified DMibMemory_MemoryManagerExport only_parameters_aliased void fg_AllocBatch
 		(
 			umint _Size
 			, umint _Alignment
@@ -47,7 +47,7 @@ namespace NMib::NMemory
 			, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 		)
 	;
-	DMibMemory_MemoryManagerExport only_parameters_aliased void fg_AllocBatchDebug
+	DMibUnverified DMibMemory_MemoryManagerExport only_parameters_aliased void fg_AllocBatchDebug
 		(
 			umint _Size
 			, umint _Alignment
@@ -429,7 +429,7 @@ namespace NMib::NMemory
 			)
 		;
 		DMibNamedAsMemberFunction static CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
-		DMibNamedAsMemberFunction only_parameters_aliased static void f_AllocBatch
+		DMibNamedAsMemberFunction DMibUnverified only_parameters_aliased static void f_AllocBatch
 			(
 				umint _Size
 				, umint _Alignment
@@ -438,7 +438,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static void f_AllocBatchDebug
+		DMibNamedAsMemberFunction DMibUnverified only_parameters_aliased static void f_AllocBatchDebug
 			(
 				umint _Size
 				, umint _Alignment
