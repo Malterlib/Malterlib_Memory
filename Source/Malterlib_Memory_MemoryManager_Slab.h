@@ -107,7 +107,7 @@ namespace NMib::NMemory
 		virtual bool f_ClearPendingBit(umint _Bit) = 0;
 		virtual bool f_HasPendingBit() = 0;
 		virtual umint f_GetNumPendingBits() = 0;
-		virtual void f_EnumPendingBits(NFunction::TCFunctionNoAlloc<bool (umint _Bit)> const &_fCallback) = 0;
+		virtual void f_EnumPendingBits(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (umint _Bit)> const &_fCallback) = 0;
 
 		virtual fp32 f_OverheadPerByte() const = 0;
 
@@ -222,7 +222,7 @@ namespace NMib::NMemory
 		bool f_ClearPendingBit(umint _Bit) override;
 		bool f_HasPendingBit() override;
 		umint f_GetNumPendingBits() override;
-		void f_EnumPendingBits(NFunction::TCFunctionNoAlloc<bool (umint _Bit)> const &_fCallback) override;
+		void f_EnumPendingBits(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (umint _Bit)> const &_fCallback) override;
 
 		void f_CommitSubSlabs(umint _iSubSlab, umint _nSubSlabs) override;
 		void f_OnCommitSubSlabs(umint _iSubSlab, umint _nSubSlabs) override;

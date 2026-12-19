@@ -199,7 +199,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams, uint32 t_SlabType>
-	void TCMemoryManagerSlab<t_CParams, t_SlabType>::f_EnumPendingBits(NFunction::TCFunctionNoAlloc<bool (umint _Bit)> const &_fCallback)
+	void TCMemoryManagerSlab<t_CParams, t_SlabType>::f_EnumPendingBits(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (umint _Bit)> const &_fCallback)
 	{
 		m_PendingFree.f_EnumSetBits(_fCallback, 0);
 	}
