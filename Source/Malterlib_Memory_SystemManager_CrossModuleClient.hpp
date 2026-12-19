@@ -283,7 +283,7 @@ namespace NMib::NMemory
 		return g_CrossModule.m_fMemoryManagerFeatures(&g_CrossModule);
 	}
 
-	DMibSuppressUndefinedSanitizer void fg_AllocBatchDebug
+	DMibUnverified DMibSuppressUndefinedSanitizer void fg_AllocBatchDebug
 		(
 			umint _Size
 			, umint _Alignment
