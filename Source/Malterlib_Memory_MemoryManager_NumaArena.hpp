@@ -165,13 +165,7 @@ namespace NMib::NMemory
 
 		auto &ThreadLocal = *mp_pMemoryManager->mp_LocalArena;
 
-		auto bOldForcing = ThreadLocal.m_bForcingCleanup;
-		ThreadLocal.m_bForcingCleanup = _bForceCleanup;
-		auto Cleanup = g_OnScopeExit / [&]
-			{
-				ThreadLocal.m_bForcingCleanup = bOldForcing;
-			}
-		;
+		TCScopedValue SetForcingCleanup(ThreadLocal.m_bForcingCleanup, _bForceCleanup);
 
 		auto ReentrantScope = ThreadLocal.f_Reentrant();
 
