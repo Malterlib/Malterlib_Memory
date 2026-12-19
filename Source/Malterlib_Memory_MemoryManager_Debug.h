@@ -258,7 +258,11 @@ namespace NMib::NMemory
 		static bool fsp_CheckGuard(uint8 *_pMemory, EMemoryManagerCheckFlag _Flags);
 		static uint8 *fsp_GetRealMemory(uint8 *_pMemory);
 
-		void fp_EnumAllocations(NFunction::TCFunctionNoAlloc<void (uint8 *_pMemory, CPreBlock *_pPreAlloc, typename CParams::CNotifier::CAllocInfo &_AllocInfo)> const &_fFunctor);
+		void fp_EnumAllocations
+			(
+				DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<void (uint8 *_pMemory, CPreBlock *_pPreAlloc, typename CParams::CNotifier::CAllocInfo &_AllocInfo)> const &_fFunctor
+			)
+		;
 
 		static constexpr umint mcp_PreBlockAlignment = fg_Max(alignof(CPreBlock), sizeof(void *) * 2);
 

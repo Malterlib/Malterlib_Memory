@@ -137,9 +137,9 @@ namespace NMib::NMemory
 		void f_Lock();
 		void f_Unlock();
 
-		void f_EnumArenas(NFunction::TCFunctionNoAlloc<void (typename t_CParams::CNotifier::CArena *_pArena)> const &_fFunctor);
-		void f_EnumHeaps(NFunction::TCFunctionNoAlloc<void (typename t_CParams::CNotifier::CHeap *_pHeap)> const &_fFunctor);
-		void f_EnumGlobal(NFunction::TCFunctionNoAlloc<void (typename t_CParams::CNotifier::CGlobal *_pGlobal)> const &_fFunctor);
+		void f_EnumArenas(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<void (typename t_CParams::CNotifier::CArena *_pArena)> const &_fFunctor);
+		void f_EnumHeaps(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<void (typename t_CParams::CNotifier::CHeap *_pHeap)> const &_fFunctor);
+		void f_EnumGlobal(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<void (typename t_CParams::CNotifier::CGlobal *_pGlobal)> const &_fFunctor);
 
 		void f_GarbageCollect(bool _bDecommit);
 		void f_WaitForBackgroundCleanup(); // Should only be used for unit tests
@@ -222,8 +222,8 @@ namespace NMib::NMemory
 
 		void fp_ProcessArenaMessages();
 
-		void fp_EnumArenas(NFunction::TCFunctionNoAlloc<void (TCMemoryManagerArena<t_CParams> *_pArena)> const &_fFunctor, bool _bCleanup);
-		void fp_EnumHeaps(NFunction::TCFunctionNoAlloc<void (TCMemoryManagerArenaHeap<t_CParams> *_pHeap)> const &_fFunctor);
+		void fp_EnumArenas(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<void (TCMemoryManagerArena<t_CParams> *_pArena)> const &_fFunctor, bool _bCleanup);
+		void fp_EnumHeaps(DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<void (TCMemoryManagerArenaHeap<t_CParams> *_pHeap)> const &_fFunctor);
 
 #if DMibConfig_Memory_Shims_Lightweight
 		inline_always void fp_TrackAlloc(umint _Size);

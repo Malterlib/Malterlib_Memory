@@ -11,7 +11,7 @@ namespace NMib::NMemory
 
 	template <typename t_CSuper>
 	template <typename ...tfp_CAllocator>
-	TCMemoryManagerTracked<t_CSuper, void>::TCMemoryManagerTracked(ch8 const *_pName, tfp_CAllocator && ...p_Params)
+	TCMemoryManagerTracked<t_CSuper, void>::TCMemoryManagerTracked(DMibKeepsArgument ch8 const *_pName, tfp_CAllocator && ...p_Params)
 		: t_CSuper(fg_Forward<tfp_CAllocator>(p_Params)...)
 		, mp_pName(_pName)
 	{
@@ -298,7 +298,7 @@ namespace NMib::NMemory
 
 	template <typename t_CSuper, typename t_CAllocationInfo>
 	template <typename ...tfp_CAllocator>
-	TCMemoryManagerTracked<t_CSuper, t_CAllocationInfo>::TCMemoryManagerTracked(ch8 const *_pName, tfp_CAllocator && ...p_Params)
+	TCMemoryManagerTracked<t_CSuper, t_CAllocationInfo>::TCMemoryManagerTracked(DMibKeepsArgument ch8 const *_pName, tfp_CAllocator && ...p_Params)
 		: t_CSuper(fg_Forward<tfp_CAllocator>(p_Params)...)
 		, mp_pName(_pName)
 	{
