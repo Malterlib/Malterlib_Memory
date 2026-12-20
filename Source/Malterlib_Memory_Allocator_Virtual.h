@@ -172,7 +172,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static umint f_TrySize(void const *_pBlock);
 		DMibNamedAsMemberFunction static umint f_SizePadded(umint _Size);
 		DMibNamedAsMemberFunction static fp32 f_Overhead(void const *_pBlock); // Number of bytes overhead for block
-		DMibNamedAsMemberFunction only_parameters_aliased static auto f_AllocSafeWithSize
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static auto f_AllocSafeWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -181,7 +181,7 @@ namespace NMib::NMemory
 			)
 			-> CAutoDestroy
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static CAutoDestroy f_AllocSafe
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static CAutoDestroy f_AllocSafe
 			(
 				umint _Size
 				, umint _Alignment
@@ -363,7 +363,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static umint f_TrySize(void const *_pBlock);
 		DMibNamedAsMemberFunction static umint f_SizePadded(umint _Size);
 		DMibNamedAsMemberFunction static fp32 f_Overhead(void const *_pBlock); // Number of bytes overhead for block
-		DMibNamedAsMemberFunction only_parameters_aliased static auto f_AllocSafeWithSize
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static auto f_AllocSafeWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -372,7 +372,7 @@ namespace NMib::NMemory
 			)
 			-> CAutoDestroy
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static CAutoDestroy f_AllocSafe
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static CAutoDestroy f_AllocSafe
 			(
 				umint _Size
 				, umint _Alignment

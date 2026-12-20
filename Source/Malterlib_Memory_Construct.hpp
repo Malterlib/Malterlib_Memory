@@ -28,7 +28,7 @@ namespace NMib
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteObject(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject)
+	void fg_DeleteObject(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		static_assert(sizeof(tf_CObjectType) > 0);
 		static_assert(!NTraits::cIsAbstract<tf_CObjectType> || NTraits::cHasVirtualDestructor<tf_CObjectType> || NTraits::cIsFinal<tf_CObjectType>);
@@ -91,7 +91,7 @@ namespace NMib
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject)
+	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		static_assert(sizeof(tf_CObjectType) > 0);
 		static_assert(!NTraits::cIsAbstract<tf_CObjectType> || NTraits::cHasVirtualDestructor<tf_CObjectType>);
@@ -107,7 +107,7 @@ namespace NMib
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject, umint _Alignment)
+	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject, umint _Alignment)
 	{
 		static_assert(sizeof(tf_CObjectType) > 0);
 		static_assert(!NTraits::cIsAbstract<tf_CObjectType> || NTraits::cHasVirtualDestructor<tf_CObjectType>);

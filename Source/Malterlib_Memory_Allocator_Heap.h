@@ -214,7 +214,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static auto f_AllocSafeWithSize
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static auto f_AllocSafeWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -223,7 +223,7 @@ namespace NMib::NMemory
 			)
 			-> CAutoDestroy
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static CAutoDestroy f_AllocSafe
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static CAutoDestroy f_AllocSafe
 			(
 				umint _Size
 				, umint _Alignment
@@ -426,7 +426,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static auto f_AllocSafeWithSize
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static auto f_AllocSafeWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -435,7 +435,7 @@ namespace NMib::NMemory
 			)
 			-> CAutoDestroy
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static CAutoDestroy f_AllocSafe
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static CAutoDestroy f_AllocSafe
 			(
 				umint _Size
 				, umint _Alignment
@@ -593,8 +593,22 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
+			(
+				umint &_Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 		only_parameters_aliased void f_AllocBatch
 			(
@@ -684,13 +698,13 @@ namespace NMib::NMemory
 namespace NMib
 {
 	template <typename tf_CObjectType>
-	static void fg_DeleteObject(NMemory::CAllocator_HeapNoDelete &_Allocator, tf_CObjectType *_pObject);
+	static void fg_DeleteObject(NMemory::CAllocator_HeapNoDelete &_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, tf_CObjectType *_pObject);
+	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, tf_CObjectType *_pObject, umint _Alignment);
+	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, DMibEndsArgument tf_CObjectType *_pObject, umint _Alignment);
 }
 
 namespace NMib::NMemory
@@ -826,8 +840,22 @@ namespace NMib::NMemory
 		only_parameters_aliased void f_Decommit(void *_pMem, umint _Size);
 		only_parameters_aliased void f_Free(void *_pBlock, umint _Size);
 		only_parameters_aliased void f_FreeNoSize(void *_pBlock);
-		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
+			(
+				umint &_Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 
 		static constexpr aint mc_CanBeStatic = true;
@@ -866,11 +894,17 @@ namespace NMib::NMemory
 namespace NMib
 {
 	template <typename tf_CObjectType, typename tf_CDeleterType, typename tf_CFallbackAllocator>
-	static void fg_DeleteObject(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, tf_CObjectType *_pObject);
+	static void fg_DeleteObject(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CDeleterType, typename tf_CFallbackAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, tf_CObjectType *_pObject);
+	static void fg_DeleteObjectDefiniteType(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CDeleterType, typename tf_CFallbackAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, tf_CObjectType *_pObject, umint _Alignment);
+	static void fg_DeleteObjectDefiniteType
+		(
+			NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator
+			, DMibEndsArgument tf_CObjectType *_pObject
+			, umint _Alignment
+		)
+	;
 }

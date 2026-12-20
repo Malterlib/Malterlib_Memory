@@ -324,7 +324,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static inline_small void f_Decommit(void *_pMem, umint _Size);
 		DMibNamedAsMemberFunction static inline_small void f_Free(void *_pBlock, umint _Size);
 		DMibNamedAsMemberFunction static inline_small void f_FreeNoSize(void *_pBlock);
-		DMibNamedAsMemberFunction only_parameters_aliased static auto f_AllocSafeWithSize
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static auto f_AllocSafeWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -333,7 +333,7 @@ namespace NMib::NMemory
 			)
 			-> CAutoDestroy
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static CAutoDestroy f_AllocSafe
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static CAutoDestroy f_AllocSafe
 			(
 				umint _Size
 				, umint _Alignment

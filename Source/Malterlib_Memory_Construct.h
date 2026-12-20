@@ -33,13 +33,13 @@ namespace NMib
 	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteObject(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject);
+	void fg_DeleteObject(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject);
+	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, tf_CObjectType *_pObject, umint _Alignment);
+	void fg_DeleteObjectDefiniteType(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject, umint _Alignment);
 
 	template <typename tf_CType, typename tf_CAllocator>
 	inline_small void fg_Delete(tf_CType * &_pToDelete);

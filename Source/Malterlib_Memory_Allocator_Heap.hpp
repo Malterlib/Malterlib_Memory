@@ -1441,37 +1441,42 @@ namespace NMib::NMemory
 namespace NMib
 {
 	template <typename tf_CObjectType>
-	static void fg_DeleteObject(NMemory::CAllocator_HeapNoDelete &_Allocator, tf_CObjectType *_pObject)
+	static void fg_DeleteObject(NMemory::CAllocator_HeapNoDelete &_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		DMibFastCheck(0); // Delete not supported
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, tf_CObjectType *_pObject)
+	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		DMibFastCheck(0); // Delete not supported
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, tf_CObjectType *_pObject, umint _Alignment)
+	static void fg_DeleteObjectDefiniteType(NMemory::CAllocator_HeapNoDelete &_Allocator, DMibEndsArgument tf_CObjectType *_pObject, umint _Alignment)
 	{
 		DMibFastCheck(0); // Delete not supported
 	}
 
 	template <typename tf_CObjectType, typename tf_CDeleterType, typename tf_CFallbackAllocator>
-	static void fg_DeleteObject(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, tf_CObjectType *_pObject)
+	static void fg_DeleteObject(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		_Allocator.f_GetDeleter()(_pObject);
 	}
 
 	template <typename tf_CObjectType, typename tf_CDeleterType, typename tf_CFallbackAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, tf_CObjectType *_pObject)
+	static void fg_DeleteObjectDefiniteType(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, DMibEndsArgument tf_CObjectType *_pObject)
 	{
 		_Allocator.f_GetDeleter()(_pObject);
 	}
 
 	template <typename tf_CObjectType, typename tf_CDeleterType, typename tf_CFallbackAllocator>
-	static void fg_DeleteObjectDefiniteType(NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator, tf_CObjectType *_pObject, umint _Alignment)
+	static void fg_DeleteObjectDefiniteType
+		(
+			NMemory::TCAllocator_FunctorDeleter<tf_CDeleterType, tf_CFallbackAllocator> &_Allocator
+			, DMibEndsArgument tf_CObjectType *_pObject
+			, umint _Alignment
+		)
 	{
 		_Allocator.f_GetDeleter()(_pObject);
 	}

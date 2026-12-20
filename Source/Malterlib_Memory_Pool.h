@@ -445,7 +445,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static inline_small void f_Free(void *_pBlock, umint _Size);
 		DMibNamedAsMemberFunction static inline_small void f_FreeNoSize(void *_pBlock);
 		DMibNamedAsMemberFunction static inline_small fp32 f_Overhead(void const *_pBlock); // Number of bytes overhead for block
-		DMibNamedAsMemberFunction only_parameters_aliased static auto f_AllocSafeWithSize
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static auto f_AllocSafeWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -454,7 +454,7 @@ namespace NMib::NMemory
 			)
 			-> CAutoDestroy
 		;
-		DMibNamedAsMemberFunction only_parameters_aliased static CAutoDestroy f_AllocSafe
+		DMibNamedAsMemberFunction only_parameters_aliased DMibFreshStorage static CAutoDestroy f_AllocSafe
 			(
 				umint _Size
 				, umint _Alignment
@@ -592,8 +592,22 @@ namespace NMib::NMemory
 		inline_small void f_Free(void *_pBlock, umint _Size);
 		inline_small void f_FreeNoSize(void *_pBlock);
 		inline_small fp32 f_Overhead(void const *_pBlock); // Number of bytes overhead for block
-		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
+			(
+				umint &_Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 
 		static constexpr aint mc_Reporting = t_CAllocator::mc_Reporting;
@@ -703,8 +717,22 @@ namespace NMib::NMemory
 		inline_small void f_Free(void *_pBlock, umint _Size);
 		inline_small void f_FreeNoSize(void *_pBlock);
 		inline_small fp32 f_Overhead(void const *_pBlock); // Number of bytes overhead for block
-		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
+			(
+				umint &_Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 
 		static constexpr aint mc_Reporting = t_CPoolType::mc_Reporting;

@@ -149,8 +149,22 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction only_parameters_aliased static inline_small void f_Decommit(void *_pMem, umint _Size);
 		only_parameters_aliased inline_small void f_Free(void *_pBlock, umint _Size);
 		only_parameters_aliased inline_small void f_FreeNoSize(void *_pBlock);
-		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
+			(
+				umint &_Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
+		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
+			(
+				umint _Size
+				, umint _Alignment
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 
 		static constexpr aint mc_Reporting = false;
