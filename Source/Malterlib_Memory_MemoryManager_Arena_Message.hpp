@@ -273,7 +273,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never bool TCMemoryManagerArena<t_CParams>::fp_ReapRemoteSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	inline_never bool TCMemoryManagerArena<t_CParams>::fp_ReapRemoteSlab(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		if constexpr (mc_bSubSlabStore && t_CParams::mc_bReapInCleanup)
 		{

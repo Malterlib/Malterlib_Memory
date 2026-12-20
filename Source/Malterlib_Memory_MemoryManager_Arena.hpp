@@ -206,7 +206,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_small void TCMemoryManagerArena<t_CParams>::f_FreeThisThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	inline_small void TCMemoryManagerArena<t_CParams>::f_FreeThisThread(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		fp_FreeInline(_pMemory, _pSlab);
 	}
@@ -218,7 +218,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeFromMessage(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeFromMessage(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		return fp_FreeInline(_pMemory, _pSlab);
 	}

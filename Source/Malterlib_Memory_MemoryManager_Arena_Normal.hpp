@@ -1341,7 +1341,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_always void TCMemoryManagerArena<t_CParams>::fp_FreeInline(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	inline_always void TCMemoryManagerArena<t_CParams>::fp_FreeInline(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		uint8 *pSlabStart = _pSlab->f_GetSlabStart();
 		auto SubSlab = umint((uint8 *)_pMemory - pSlabStart) / t_CParams::mc_SubSlabSize;
