@@ -225,7 +225,7 @@ namespace NMib::NMemory
 			(
 				umint &_Size
 				, umint _Alignment
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -237,7 +237,7 @@ namespace NMib::NMemory
 			(
 				umint _Size
 				, umint _Alignment
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -259,7 +259,7 @@ namespace NMib::NMemory
 				umint _Size
 				, umint _Alignment
 				, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -269,7 +269,7 @@ namespace NMib::NMemory
 		DMibFreshStorage DMibNamedAsMemberFunction static inline_small auto f_AllocWithSizeDebug
 			(
 				umint &_Size
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -280,7 +280,7 @@ namespace NMib::NMemory
 		DMibFreshStorage DMibNamedAsMemberFunction static inline_small auto f_AllocDebug
 			(
 				umint _Size
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -303,7 +303,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint _Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None

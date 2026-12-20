@@ -26,7 +26,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -40,7 +40,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -73,7 +73,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -95,7 +95,7 @@ namespace NMib::NMemory
 				void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags = EHeapDebugFlag_None
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None

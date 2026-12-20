@@ -155,20 +155,20 @@ namespace NMib::NMemory
 		void f_FreeNoSizeInline(void *_pMemory);
 		void f_FreeNoSize(void *_pMemory);
 
-		DMibFreshStorage void *f_AllocWithSizeDebug(umint &_Size, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
-		DMibFreshStorage void *f_AllocAlignedWithSizeDebug(umint &_Size, umint _Alignment, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
+		DMibFreshStorage void *f_AllocWithSizeDebug(umint &_Size, DMibStaticStorage ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
+		DMibFreshStorage void *f_AllocAlignedWithSizeDebug(umint &_Size, umint _Alignment, DMibStaticStorage ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
 		void f_AllocBatchDebug
 			(
 				umint _Size
 				, umint _Alignment
 				, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, uint32 _Line
 				, EHeapDebugFlag _Flags
 			)
 		;
-		void *f_ReallocDebug(void *_pMem, umint &_Size, umint _OldSize, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
-		void *f_ResizeDebug(void *_pMem, umint &_Size, umint _OldSize, DMibKeepsArgument ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
+		void *f_ReallocDebug(void *_pMem, umint &_Size, umint _OldSize, DMibStaticStorage ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
+		void *f_ResizeDebug(void *_pMem, umint &_Size, umint _OldSize, DMibStaticStorage ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags);
 
 		umint f_Size(void const *_pMemory) const;
 		umint f_TrySize(void const *_pMemory) const;
@@ -198,7 +198,7 @@ namespace NMib::NMemory
 						, umint _Size
 						, CMibCodeAddress *_pStackTrace
 						, umint _nStackTrace
-						, DMibKeepsArgument ch8 const *_pFile
+						, ch8 const *_pFile
 						, uint32 _Line
 						, EHeapDebugFlag _Flags
 						, umint _ThreadID
@@ -225,7 +225,7 @@ namespace NMib::NMemory
 			umint m_PostCheck;
 			umint m_Size;
 			umint m_RequestedSize;
-			ch8 const *m_pFile;
+			DMibStaticStorage ch8 const *m_pFile = nullptr;
 			umint m_ThreadID;
 			uint32 m_Line;
 			EHeapDebugFlag m_Flags;

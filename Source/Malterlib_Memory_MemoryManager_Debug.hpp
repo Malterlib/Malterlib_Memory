@@ -327,7 +327,7 @@ namespace NMib::NMemory
 			umint m_Size;
 			CMibCodeAddress *m_pStackTrace;
 			umint m_nStackTrace;
-			ch8 const *m_pFile;
+			DMibStaticStorage ch8 const *m_pFile = nullptr;
 			uint32 m_Line;
 			EHeapDebugFlag m_Flags;
 			umint m_ThreadID;
@@ -538,7 +538,7 @@ namespace NMib::NMemory
 		{
 			struct CFunctorOptions
 			{
-				ch8 const *m_pFile;
+				DMibStaticStorage ch8 const *m_pFile = nullptr;
 				uint32 m_Line;
 				EHeapDebugFlag m_Flags;
 				umint m_Alignment;

@@ -53,7 +53,7 @@ namespace NMib::NMemory
 				, umint _Size
 				, umint _Alignment
 				, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -65,7 +65,7 @@ namespace NMib::NMemory
 				, umint _Alignment
 				, bool (DMibCrossmoduleAPI *_fCallBatchFunctor)(void *_pContext, void *_pAlloc, umint _Size)
 				, void *_pContext
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -75,7 +75,7 @@ namespace NMib::NMemory
 			(
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -85,7 +85,7 @@ namespace NMib::NMemory
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
 				, umint _Align
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -96,7 +96,7 @@ namespace NMib::NMemory
 				, void *_pMemory
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -108,7 +108,7 @@ namespace NMib::NMemory
 				, void *_pMemory
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -152,7 +152,7 @@ namespace NMib::NMemory
 				, umint _Size
 				, umint _Alignment
 				, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -164,7 +164,7 @@ namespace NMib::NMemory
 				, umint _Alignment
 				, bool (DMibCrossmoduleAPI *_fCallBatchFunctor)(void *_pContext, void *_pAlloc, umint _Size)
 				, void *_pContext
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -174,7 +174,7 @@ namespace NMib::NMemory
 			(
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -185,7 +185,7 @@ namespace NMib::NMemory
 				, void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -197,7 +197,7 @@ namespace NMib::NMemory
 				, void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -208,7 +208,7 @@ namespace NMib::NMemory
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
 				, umint _Alignment
-				, DMibKeepsArgument ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -289,22 +289,13 @@ namespace NMib::NMemory
 				, umint _Align
 				, bool (DMibCrossmoduleAPI *_fCallBatchFunctor)(void *_pContext, void *_pAlloc, umint _Size)
 				, void *_pContext
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
 		;
-		void *(DMibCrossmoduleAPI *m_fAllocWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, DMibKeepsArgument ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
-		void *(DMibCrossmoduleAPI *m_fAllocAlignedWithSizeDebug)
-			(
-				CMemoryManagerCrossModule *_pModule
-				, umint &_Size
-				, umint _Align
-				, DMibKeepsArgument ch8 const *_pFile
-				, aint _Line
-				, EHeapDebugFlag _Flags
-			)
-		;
+		void *(DMibCrossmoduleAPI *m_fAllocWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
+		void *(DMibCrossmoduleAPI *m_fAllocAlignedWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, umint _Align, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
 		void *(DMibCrossmoduleAPI *m_fReallocNoOldDebug)(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
 		void *(DMibCrossmoduleAPI *m_fResizeNoOldDebug)(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
 		void *(DMibCrossmoduleAPI *m_fReallocNoOld)(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size);
@@ -339,7 +330,7 @@ namespace NMib::NMemory
 				, umint _Align
 				, bool (DMibCrossmoduleAPI *_fCallBatchFunctor)(void *_pContext, void *_pAlloc, umint _Size)
 				, void *_pContext
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -347,21 +338,13 @@ namespace NMib::NMemory
 		void *(DMibCrossmoduleAPI *m_fNonTracked_ReallocNoOld)(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size);
 		void *(DMibCrossmoduleAPI *m_fNonTracked_ResizeNoOld)(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size);
 		void (DMibCrossmoduleAPI *m_fNonTracked_FreeNoSize)(CMemoryManagerCrossModule *_pModule, void *_pBlock);
-		void *(DMibCrossmoduleAPI *m_fNonTracked_AllocWithSizeDebug)
-			(
-				CMemoryManagerCrossModule *_pModule
-				, umint &_Size
-				, DMibKeepsArgument ch8 const *_pFile
-				, aint _Line
-				, EHeapDebugFlag _Flags
-			)
-		;
+		void *(DMibCrossmoduleAPI *m_fNonTracked_AllocWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
 		void *(DMibCrossmoduleAPI *m_fNonTracked_AllocAlignedWithSizeDebug)
 			(
 				CMemoryManagerCrossModule *_pModule
 				, umint &_Size
 				, umint _Alignment
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 			)
@@ -384,7 +367,7 @@ namespace NMib::NMemory
 				, void *_pMemory
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -396,7 +379,7 @@ namespace NMib::NMemory
 				, void *_pMemory
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -413,7 +396,7 @@ namespace NMib::NMemory
 				, void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags
@@ -425,7 +408,7 @@ namespace NMib::NMemory
 				, void *_pMem
 				, umint &_Size
 				, umint _OldSize
-				, DMibKeepsArgument ch8 const *_pFile
+				, ch8 const *_pFile
 				, aint _Line
 				, EHeapDebugFlag _Flags
 				, EAllocationFlag _AllocFlags

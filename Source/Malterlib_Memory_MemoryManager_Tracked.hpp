@@ -126,7 +126,7 @@ namespace NMib::NMemory
 	{
 		struct CFunctorOptions
 		{
-			ch8 const *m_pFile;
+			DMibStaticStorage ch8 const *m_pFile = nullptr;
 			uint32 m_Line;
 			EHeapDebugFlag m_Flags;
 			umint m_RequestedSize;
