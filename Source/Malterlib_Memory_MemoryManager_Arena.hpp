@@ -463,7 +463,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never bool TCMemoryManagerArena<t_CParams>::fp_FreeSubSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab)
+	inline_never bool TCMemoryManagerArena<t_CParams>::fp_FreeSubSlab(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab)
 	{
 		auto pData = _pSlab->f_GetSubSlabDataType();
 		auto pSlabData = _pSlab->f_GetSlabStart();

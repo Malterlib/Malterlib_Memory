@@ -248,7 +248,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	void TCMemoryManagerArenaHeap<t_CParams>::fp_DecommitBlock(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size)
+	void TCMemoryManagerArenaHeap<t_CParams>::fp_DecommitBlock(DMibUnlinksEntry TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size)
 	{
 		auto pChunkAddress = _pChunk->f_GetAddress();
 		umint StartBit = (_pAddress - pChunkAddress) / t_CParams::mc_HeapBlockSize;
@@ -653,7 +653,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArenaHeap<t_CParams>::f_Free(void *_pMem, TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk)
+	inline_never void TCMemoryManagerArenaHeap<t_CParams>::f_Free(void *_pMem, DMibUnlinksEntry TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk)
 	{
 		DMibLock(*this);
 		DMibMemLightweightTrackDisableScope;

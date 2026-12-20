@@ -86,7 +86,7 @@ namespace NMib::NMemory
 
 		DMibFreshStorage void *f_AllocWithSize(umint &_Size);
 		DMibFreshStorage void *f_AllocAlignedWithSize(umint &_Size, umint _Alignment);
-		void f_Free(void *_pMem, TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk);
+		void f_Free(void *_pMem, DMibUnlinksEntry TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk);
 		umint f_Size(void const *_pMemory, TCMemoryManagerArenaHeapChunk<t_CParams> const *_pChunk) const;
 		fp32 f_Overhead(void const *_pMemory, TCMemoryManagerArenaHeapChunk<t_CParams> const *_pChunk) const;
 		static umint fs_GetAllocSize(umint _Size);
@@ -111,7 +111,7 @@ namespace NMib::NMemory
 		void fp_InitBlockCommit(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size);
 		void fp_CommitBlock(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size);
 		void fp_DecommitBlockForReal(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size);
-		void fp_DecommitBlock(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size);
+		void fp_DecommitBlock(DMibUnlinksEntry TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, uint8 *_pAddress, umint _Size);
 
 		void fp_TraceBlocks(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk);
 

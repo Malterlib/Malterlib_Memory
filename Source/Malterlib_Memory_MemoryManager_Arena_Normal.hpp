@@ -1498,7 +1498,7 @@ namespace NMib::NMemory
 	// a compact hot path: inlining the pending-bit array, the garbage list and fp_FreeSubSlab into
 	// it cost register pressure and instruction cache lines on every free.
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeSubSlabWentEmpty(TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeSubSlabWentEmpty(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab)
 	{
 		if constexpr ((t_CParams::mc_DeferCleanup & EDeferCleanup_NoCleanup) != 0)
 		{

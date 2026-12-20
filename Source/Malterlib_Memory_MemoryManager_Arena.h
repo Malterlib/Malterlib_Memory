@@ -267,7 +267,14 @@ namespace NMib::NMemory
 
 		bool fp_FreeSmallSubSlabs(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 
-		void fp_FreeSmallShared(TCMemoryManagerSubSlab_SmallSizeShared<t_CParams> *_pSubSlab, TCMemoryManagerSlab<t_CParams, 0> *_pSlab, umint _Index, ESmallState _SmallState);
+		void fp_FreeSmallShared
+			(
+				TCMemoryManagerSubSlab_SmallSizeShared<t_CParams> *_pSubSlab
+				, DMibUnlinksEntry TCMemoryManagerSlab<t_CParams, 0> *_pSlab
+				, umint _Index
+				, ESmallState _SmallState
+			)
+		;
 
 		static umint fsp_GetSlabTypeFromSizeSmall(umint &o_Size);
 
@@ -293,7 +300,7 @@ namespace NMib::NMemory
 		// mc_bReapInCleanup: cross-thread frees land in per-sub-slab pending state, discovered
 		// through an atomic per-slab summary and a per-arena stack of pending slabs
 		inline_never void fp_PushRemoteFreeSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
-		[[nodiscard]] bool fp_ReapRemoteSubSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab, umint _iSubSlab);
+		[[nodiscard]] bool fp_ReapRemoteSubSlab(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, umint _iSubSlab);
 		inline_never bool fp_ReapRemoteSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		template <bool tf_bAbortable>
 		bool fp_ReapRemoteFrees(TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena, CNormalFreeStoreList *_pFreeList);
@@ -317,7 +324,7 @@ namespace NMib::NMemory
 		void fp_AllocNormalBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
 		void fp_SlabHasGarbageInline(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab);
-		void fp_SlabHasGarbage(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
+		void fp_SlabHasGarbage(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_CheckSlabNoLongerGarbage(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_SubSlabNoLongerPending(TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab);
 
@@ -330,16 +337,16 @@ namespace NMib::NMemory
 
 		static umint fsp_GetAllocSize(umint _Size);
 
-		[[nodiscard]] bool fp_FreeSubSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab);
+		[[nodiscard]] bool fp_FreeSubSlab(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab);
 
-		void fp_FreeSmall(void *_pMemory, TCMemoryManagerSlab<t_CParams, 0> *_pSlab, umint _SlabType);
+		void fp_FreeSmall(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlab<t_CParams, 0> *_pSlab, umint _SlabType);
 		umint fp_SizeSmall(void const *_pMemory, TCMemoryManagerSlab<t_CParams, 0> const *_pSlab, umint _SlabType) const;
 		fp32 fp_OverheadSmall(void const *_pMemory, TCMemoryManagerSlab<t_CParams, 0> const *_pSlab, umint _SlabType) const;
 
 		void fp_Free(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_FreeFromMessage(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_FreeInline(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab);
-		inline_never void fp_FreeSubSlabWentEmpty(TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab);
+		inline_never void fp_FreeSubSlabWentEmpty(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab);
 		inline_never void fp_FreeRelistSubSlab(TCMemoryManagerSlabShared<t_CParams> *_pSlab, umint _iSubSlab, umint _SlabType, umint _SlabBucket, umint _AlignedSize);
 
 		bool fp_CheckFree(CMemoryManagerSubSlab_NormalLink *_pLink, EMemoryManagerCheckFlag _Flags);

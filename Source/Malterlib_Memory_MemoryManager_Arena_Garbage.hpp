@@ -568,7 +568,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_SlabHasGarbage(TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_SlabHasGarbage(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		return fp_SlabHasGarbageInline(_pSlab);
 	}

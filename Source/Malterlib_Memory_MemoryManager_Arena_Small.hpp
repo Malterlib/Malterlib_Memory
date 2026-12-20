@@ -63,7 +63,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeSmall(void *_pMemory, TCMemoryManagerSlab<t_CParams, 0> *_pSlab, umint _SlabType)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeSmall(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlab<t_CParams, 0> *_pSlab, umint _SlabType)
 	{
 		// Small slabs
 		ESmallState SmallState;
@@ -328,7 +328,7 @@ namespace NMib::NMemory
 	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeSmallShared
 		(
 			TCMemoryManagerSubSlab_SmallSizeShared<t_CParams> *_pSubSlab
-			, TCMemoryManagerSlab<t_CParams, 0> *_pSlab
+			, DMibUnlinksEntry TCMemoryManagerSlab<t_CParams, 0> *_pSlab
 			, umint _Index
 			, ESmallState _SmallState
 		)
