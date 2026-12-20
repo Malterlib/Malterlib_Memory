@@ -557,7 +557,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_always void TCMemoryManagerArena<t_CParams>::fp_SlabHasGarbageInline(TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	inline_always void TCMemoryManagerArena<t_CParams>::fp_SlabHasGarbageInline(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		if (_pSlab->m_nPendingSubSlabs + _pSlab->m_nFreeSubSlabs == 0)
 			mp_SlabsToGarbageCollect[_pSlab->m_SlabType].f_Insert(_pSlab);

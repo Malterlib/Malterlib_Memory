@@ -316,7 +316,7 @@ namespace NMib::NMemory
 
 		void fp_AllocNormalBatch(umint _Size, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
-		void fp_SlabHasGarbageInline(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
+		void fp_SlabHasGarbageInline(DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_SlabHasGarbage(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_CheckSlabNoLongerGarbage(TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_SubSlabNoLongerPending(TCMemoryManagerSlabShared<t_CParams> *_pSlab, uint32 _iSubSlab);

@@ -115,7 +115,7 @@ namespace NMib::NMemory
 
 		void fp_TraceBlocks(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk);
 
-		void fp_RequestCleanup(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, ENumaArenaCleanup _Cleanup);
+		void fp_RequestCleanup(DMibUnlinksEntry TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, ENumaArenaCleanup _Cleanup);
 
 		static constexpr bool mcp_bEnableCallbacks = t_CParams::CNotifier::CHeap::mc_bEnableCallbacks;
 

@@ -135,7 +135,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	void TCMemoryManagerArenaHeap<t_CParams>::fp_RequestCleanup(TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, ENumaArenaCleanup _Cleanup)
+	void TCMemoryManagerArenaHeap<t_CParams>::fp_RequestCleanup(DMibUnlinksEntry TCMemoryManagerArenaHeapChunk<t_CParams> *_pChunk, ENumaArenaCleanup _Cleanup)
 	{
 		if ((_pChunk->mp_RequestedCleanup & _Cleanup) != _Cleanup)
 		{
