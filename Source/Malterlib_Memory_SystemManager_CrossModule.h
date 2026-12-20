@@ -294,8 +294,17 @@ namespace NMib::NMemory
 				, EHeapDebugFlag _Flags
 			)
 		;
-		void *(DMibCrossmoduleAPI *m_fAllocWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
-		void *(DMibCrossmoduleAPI *m_fAllocAlignedWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, umint _Align, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
+		void *(DMibCrossmoduleAPI *m_fAllocWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, DMibKeepsArgument ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
+		void *(DMibCrossmoduleAPI *m_fAllocAlignedWithSizeDebug)
+			(
+				CMemoryManagerCrossModule *_pModule
+				, umint &_Size
+				, umint _Align
+				, DMibKeepsArgument ch8 const *_pFile
+				, aint _Line
+				, EHeapDebugFlag _Flags
+			)
+		;
 		void *(DMibCrossmoduleAPI *m_fReallocNoOldDebug)(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
 		void *(DMibCrossmoduleAPI *m_fResizeNoOldDebug)(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
 		void *(DMibCrossmoduleAPI *m_fReallocNoOld)(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size);
@@ -338,7 +347,15 @@ namespace NMib::NMemory
 		void *(DMibCrossmoduleAPI *m_fNonTracked_ReallocNoOld)(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size);
 		void *(DMibCrossmoduleAPI *m_fNonTracked_ResizeNoOld)(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size);
 		void (DMibCrossmoduleAPI *m_fNonTracked_FreeNoSize)(CMemoryManagerCrossModule *_pModule, void *_pBlock);
-		void *(DMibCrossmoduleAPI *m_fNonTracked_AllocWithSizeDebug)(CMemoryManagerCrossModule *_pModule, umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags);
+		void *(DMibCrossmoduleAPI *m_fNonTracked_AllocWithSizeDebug)
+			(
+				CMemoryManagerCrossModule *_pModule
+				, umint &_Size
+				, DMibKeepsArgument ch8 const *_pFile
+				, aint _Line
+				, EHeapDebugFlag _Flags
+			)
+		;
 		void *(DMibCrossmoduleAPI *m_fNonTracked_AllocAlignedWithSizeDebug)
 			(
 				CMemoryManagerCrossModule *_pModule
