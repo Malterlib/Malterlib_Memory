@@ -91,8 +91,8 @@ namespace NMib::NMemory
 		fp32 f_Overhead(void const *_pMemory, TCMemoryManagerArenaHeapChunk<t_CParams> const *_pChunk) const;
 		static umint fs_GetAllocSize(umint _Size);
 
-		void f_Lock();
-		void f_Unlock();
+		void f_Lock() const;
+		void f_Unlock() const;
 		void f_ForkedChild();
 
 		int64 f_GarbageCollect(int64 _Timestamp);

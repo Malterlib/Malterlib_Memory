@@ -255,7 +255,7 @@ namespace NMib::NMemory
 
 		NThread::TCThreadLocalDynamic<CLocalNumaNode, NThread::EThreadLocalFlag_Inherit> mp_LocalNumaNode;
 
-		NThread::TCThreadLocalDynamic
+		mutable NThread::TCThreadLocalDynamic
 			<
 				TCMemoryManagerThreadLocal<t_CParams>
 				, NThread::EThreadLocalFlag_AlwaysCreated | NThread::EThreadLocalFlag_FastThreadLocal | NThread::EThreadLocalFlag_Inherit

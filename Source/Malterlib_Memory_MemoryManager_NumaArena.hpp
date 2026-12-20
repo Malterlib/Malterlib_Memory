@@ -646,7 +646,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	TCMemoryManagerLimitedTemporaryReturn<t_CParams>::TCMemoryManagerLimitedTemporaryReturn(TCMemoryManager<t_CParams> &_Manager)
+	TCMemoryManagerLimitedTemporaryReturn<t_CParams>::TCMemoryManagerLimitedTemporaryReturn(TCMemoryManager<t_CParams> const &_Manager)
 		: TCMemoryManagerLimitedTemporaryReturn(_Manager.mp_LocalArena.f_TryGet())
 	{
 	}

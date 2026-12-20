@@ -25,7 +25,7 @@ namespace NMib::NMemory
 		TCMemoryManagerLimitedTemporaryReturn(TCMemoryManagerLimitedTemporaryReturn const &_Other) = delete;
 		TCMemoryManagerLimitedTemporaryReturn(TCMemoryManagerLimitedTemporaryReturn &&_Other);
 		TCMemoryManagerLimitedTemporaryReturn(TCMemoryManagerThreadLocal<t_CParams> *_pThreadLocal);
-		TCMemoryManagerLimitedTemporaryReturn(TCMemoryManager<t_CParams> &_Manager);
+		TCMemoryManagerLimitedTemporaryReturn(TCMemoryManager<t_CParams> const &_Manager);
 		~TCMemoryManagerLimitedTemporaryReturn();
 		TCMemoryManagerLimitedTemporaryReturn &operator = (TCMemoryManagerLimitedTemporaryReturn const &_Other) = delete;
 		TCMemoryManagerLimitedTemporaryReturn &operator = (TCMemoryManagerLimitedTemporaryReturn &&_Other);

@@ -605,7 +605,7 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	umint TCMemoryManagerArenaHeap<t_CParams>::f_Size(void const *_pMemory, TCMemoryManagerArenaHeapChunk<t_CParams> const *_pChunk) const
 	{
-		DMibLock(fg_RemoveQualifiers(*this));
+		DMibLock(*this);
 
 		uint8 *pMem = (uint8 *)_pMemory;
 		auto *pBlock = _pChunk->mp_Blocks.f_FindEqual(pMem);
@@ -616,14 +616,14 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	void TCMemoryManagerArenaHeap<t_CParams>::f_Lock()
+	void TCMemoryManagerArenaHeap<t_CParams>::f_Lock() const
 	{
 		DMibFastCheck(!mp_pMemoryManager->mp_LocalArena->m_pNumaArena->mp_bLimitedArenas || !mp_pMemoryManager->mp_LocalArena->m_pArena);
 		mp_Lock.f_Lock();
 	}
 
 	template <typename t_CParams>
-	void TCMemoryManagerArenaHeap<t_CParams>::f_Unlock()
+	void TCMemoryManagerArenaHeap<t_CParams>::f_Unlock() const
 	{
 		mp_Lock.f_Unlock();
 	}
@@ -637,7 +637,7 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	fp32 TCMemoryManagerArenaHeap<t_CParams>::f_Overhead(void const *_pMemory, TCMemoryManagerArenaHeapChunk<t_CParams> const *_pChunk) const
 	{
-		DMibLock(fg_RemoveQualifiers(*this));
+		DMibLock(*this);
 		uint8 *pMem = (uint8 *)_pMemory;
 		auto *pBlock = _pChunk->mp_Blocks.f_FindEqual(pMem);
 

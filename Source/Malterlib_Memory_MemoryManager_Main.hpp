@@ -645,7 +645,7 @@ namespace NMib::NMemory
 		}
 
 		{
-			TCMemoryManagerLimitedTemporaryReturn<t_CParams> Unlock(fg_RemoveQualifiers(*this));
+			TCMemoryManagerLimitedTemporaryReturn<t_CParams> Unlock(*this);
 
 			TCMemoryManagerArenaHeapChunk<t_CParams> const *pChunk;
 			bool bIsChunk;
@@ -708,7 +708,7 @@ namespace NMib::NMemory
 		}
 
 		{
-			TCMemoryManagerLimitedTemporaryReturn<t_CParams> Unlock(fg_RemoveQualifiers(*this));
+			TCMemoryManagerLimitedTemporaryReturn<t_CParams> Unlock(*this);
 			TCMemoryManagerArenaHeapChunk<t_CParams> const *pChunk;
 			bool bIsChunk;
 			{
