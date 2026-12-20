@@ -190,7 +190,7 @@ namespace NMib::NMemory
 
 		void f_EnumAllocations
 			(
-				NFunction::TCFunctionNoAlloc
+				DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc
 				<
 					void
 					(

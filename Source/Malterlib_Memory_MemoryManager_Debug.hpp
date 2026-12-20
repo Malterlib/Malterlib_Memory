@@ -223,7 +223,7 @@ namespace NMib::NMemory
 	template <typename t_CParams, bool t_bException, typename t_COptions>
 	void TCMemoryManagerDebug<t_CParams, t_bException, t_COptions>::f_EnumAllocations
 		(
-			NFunction::TCFunctionNoAlloc
+			DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc
 			<
 				void
 				(
