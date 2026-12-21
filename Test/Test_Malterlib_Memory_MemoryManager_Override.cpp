@@ -178,7 +178,7 @@ namespace
 				for (umint iThread = 0; iThread < c_nLateThreads; ++iThread)
 				{
 					pthread_t Thread;
-					if (pthread_create(&Thread, nullptr, &fg_AllocateLate, (void *)(iThread * c_DelayStep)) == 0)
+					if (pthread_create(&Thread, nullptr, &fg_AllocateLate, fg_UncheckedAddress<void *>(iThread * c_DelayStep)) == 0)
 					{
 						pthread_detach(Thread);
 						++nLateThreads;
