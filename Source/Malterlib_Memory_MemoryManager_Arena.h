@@ -35,7 +35,7 @@ namespace NMib::NMemory
 		bool f_ProcessMessagesAbortable(bool &o_bAborted, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
 		void f_AddMessage(CMessage *_pMessage, EMessageType _MessageType, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
 
-		void f_FreeOtherThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
+		void f_FreeOtherThread(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
 		void f_FreeThisThread(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		umint f_Size(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
 		fp32 f_Overhead(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
@@ -361,7 +361,7 @@ namespace NMib::NMemory
 		bool fp_CheckCleanup();
 		bool fp_CheckCleanupNumaFree();
 
-		void fp_FreeOtherThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
+		void fp_FreeOtherThread(void *_pMemory, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
 
 		void fp_RequestCleanup();
 

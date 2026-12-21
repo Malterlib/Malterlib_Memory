@@ -224,13 +224,23 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_small void TCMemoryManagerArena<t_CParams>::f_FreeOtherThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena)
+	inline_small void TCMemoryManagerArena<t_CParams>::f_FreeOtherThread
+		(
+			void *_pMemory
+			, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab
+			, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena
+		)
 	{
 		fp_FreeOtherThread(_pMemory, _pSlab, _pLocalArena);
 	}
 
 	template <typename t_CParams>
-	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeOtherThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena)
+	inline_never void TCMemoryManagerArena<t_CParams>::fp_FreeOtherThread
+		(
+			void *_pMemory
+			, DMibUnlinksEntry TCMemoryManagerSlabShared<t_CParams> *_pSlab
+			, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena
+		)
 	{
 		umint SlabType = _pSlab->m_SlabType;
 

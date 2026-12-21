@@ -1539,7 +1539,7 @@ namespace
 			CTestMemoryResult MemoryResult;
 			struct CLocalParser : public CTestResultParser
 			{
-				CLocalParser(CTestPerformanceResult &_Result, ETestMeasureType _MeasureType, ch8 const *_pName)
+				CLocalParser(CTestPerformanceResult &_Result, ETestMeasureType _MeasureType, DMibKeepsArgument ch8 const *_pName)
 					: m_Result(_Result)
 					, m_MeasureType(_MeasureType)
 					, m_pName(_pName)
