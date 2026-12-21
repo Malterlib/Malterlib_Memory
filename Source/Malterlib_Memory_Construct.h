@@ -30,7 +30,7 @@ namespace NMib
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
-	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params);
+	DMibFreshStorage DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params);
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
 	void fg_DeleteObject(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject);

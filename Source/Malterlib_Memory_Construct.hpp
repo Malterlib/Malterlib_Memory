@@ -8,7 +8,7 @@ namespace NMib
 	// The linker proves that every class constructed here has a deleting
 	// destructor that returns the size fg_DeleteObject frees with.
 	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
-	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+	DMibFreshStorage DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
 	{
 		static_assert(sizeof(tf_CObjectType) > 0);
 		static_assert(!NTraits::cIsAbstract<tf_CObjectType> || NTraits::cHasVirtualDestructor<tf_CObjectType>);
