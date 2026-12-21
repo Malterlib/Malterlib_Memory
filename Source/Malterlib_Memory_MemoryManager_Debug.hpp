@@ -231,7 +231,7 @@ namespace NMib::NMemory
 					, umint _Size
 					, CMibCodeAddress *_pStackTrace
 					, umint _nStackTrace
-					, ch8 const *_pFile
+					, DMibStaticStorage ch8 const *_pFile
 					, uint32 _Line
 					, EHeapDebugFlag _Flags
 					, umint _ThreadID
@@ -272,7 +272,7 @@ namespace NMib::NMemory
 				, umint _Size
 				, CMibCodeAddress *_pStackTrace
 				, umint _nStackTrace
-				, ch8 const *_pFile
+				, DMibStaticStorage ch8 const *_pFile
 				, uint32 _Line
 				, EHeapDebugFlag _Flags
 				, umint _ThreadID
@@ -449,7 +449,7 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams, bool t_bException, typename t_COptions>
-	inline_never void *TCMemoryManagerDebug<t_CParams, t_bException, t_COptions>::f_AllocWithSizeDebug(umint &_Size, ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags)
+	inline_never void *TCMemoryManagerDebug<t_CParams, t_bException, t_COptions>::f_AllocWithSizeDebug(umint &_Size, DMibStaticStorage ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags)
 	{
 		DMibFastCheck(!f_ReportingLeaks());
 		if constexpr ((t_COptions::mc_nPreGuardBytes + t_COptions::mc_nPostGuardBytes) != 0)
@@ -528,7 +528,7 @@ namespace NMib::NMemory
 			umint _Size
 			, umint _Alignment
 			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, uint32 _Line
 			, EHeapDebugFlag _Flags
 		)
@@ -642,7 +642,7 @@ namespace NMib::NMemory
 		(
 			umint &_Size
 			, umint _Alignment
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, uint32 _Line
 			, EHeapDebugFlag _Flags
 		)
@@ -761,7 +761,7 @@ namespace NMib::NMemory
 			void *_pMemory
 			, umint &_Size
 			, umint _OldSize
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, uint32 _Line
 			, EHeapDebugFlag _Flags
 		)
@@ -843,7 +843,7 @@ namespace NMib::NMemory
 			void *_pMemory
 			, umint &_Size
 			, umint _OldSize
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, uint32 _Line
 			, EHeapDebugFlag _Flags
 		)

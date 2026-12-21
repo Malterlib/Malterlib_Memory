@@ -60,14 +60,32 @@ namespace NMib
 				;
 
 				NMemory::g_CrossModule.m_fReallocDebug = []
-					(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, umint _OldSize, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags, EAllocationFlag _AllocFlags)
+					(
+						CMemoryManagerCrossModule *_pModule
+						, void *_pMemory
+						, umint &_Size
+						, umint _OldSize
+						, DMibStaticStorage ch8 const *_pFile
+						, aint _Line
+						, EHeapDebugFlag _Flags
+						, EAllocationFlag _AllocFlags
+					)
 					DMibSuppressUndefinedSanitizer -> void *
 					{
 						return NMemory::g_CrossModule.m_fReallocNoOldDebug(&g_CrossModule, _pMemory, _Size, _pFile, _Line, _Flags);
 					}
 				;
 				NMemory::g_CrossModule.m_fResizeDebug = []
-					(CMemoryManagerCrossModule *_pModule, void *_pMemory, umint &_Size, umint _OldSize, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags, EAllocationFlag _AllocFlags)
+					(
+						CMemoryManagerCrossModule *_pModule
+						, void *_pMemory
+						, umint &_Size
+						, umint _OldSize
+						, DMibStaticStorage ch8 const *_pFile
+						, aint _Line
+						, EHeapDebugFlag _Flags
+						, EAllocationFlag _AllocFlags
+					)
 					DMibSuppressUndefinedSanitizer -> void *
 					{
 						return NMemory::g_CrossModule.m_fResizeNoOldDebug(&g_CrossModule, _pMemory, _Size, _pFile, _Line, _Flags);
@@ -101,7 +119,16 @@ namespace NMib
 				;
 
 				NMemory::g_CrossModule.m_fNonTracked_ReallocDebug = []
-					(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size, umint _OldSize, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags, EAllocationFlag _AllocFlags)
+					(
+						CMemoryManagerCrossModule *_pModule
+						, void *_pMem
+						, umint &_Size
+						, umint _OldSize
+						, DMibStaticStorage ch8 const *_pFile
+						, aint _Line
+						, EHeapDebugFlag _Flags
+						, EAllocationFlag _AllocFlags
+					)
 					DMibSuppressUndefinedSanitizer -> void *
 					{
 						return NMemory::g_CrossModule.m_fNonTracked_ReallocNoOldDebug(&g_CrossModule, _pMem, _Size, _pFile, _Line, _Flags);
@@ -109,7 +136,16 @@ namespace NMib
 				;
 
 				NMemory::g_CrossModule.m_fNonTracked_ResizeDebug = []
-					(CMemoryManagerCrossModule *_pModule, void *_pMem, umint &_Size, umint _OldSize, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags, EAllocationFlag _AllocFlags)
+					(
+						CMemoryManagerCrossModule *_pModule
+						, void *_pMem
+						, umint &_Size
+						, umint _OldSize
+						, DMibStaticStorage ch8 const *_pFile
+						, aint _Line
+						, EHeapDebugFlag _Flags
+						, EAllocationFlag _AllocFlags
+					)
 					DMibSuppressUndefinedSanitizer -> void *
 					{
 						return NMemory::g_CrossModule.m_fNonTracked_ResizeNoOldDebug(&g_CrossModule, _pMem, _Size, _pFile, _Line, _Flags);
@@ -288,7 +324,7 @@ namespace NMib::NMemory
 			umint _Size
 			, umint _Alignment
 			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags
 		)
@@ -297,32 +333,50 @@ namespace NMib::NMemory
 	}
 
 #if DMibConfig_MalterlibMemoryManager_Debug
-	DMibSuppressUndefinedSanitizer void *fg_AllocWithSizeDebug(umint &_Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
+	DMibSuppressUndefinedSanitizer void *fg_AllocWithSizeDebug(umint &_Size, DMibStaticStorage ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
 	{
 		return g_CrossModule.m_fAllocWithSizeDebug(&g_CrossModule, _Size, _pFile, _Line, _Flags);
 	}
 
-	DMibSuppressUndefinedSanitizer void *fg_AllocDebug(umint _Size, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
+	DMibSuppressUndefinedSanitizer void *fg_AllocDebug(umint _Size, DMibStaticStorage ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
 	{
 		return g_CrossModule.m_fAllocWithSizeDebug(&g_CrossModule, _Size, _pFile, _Line, _Flags);
 	}
 
-	DMibSuppressUndefinedSanitizer void *fg_AllocAlignedWithSizeDebug(umint &_Size, umint _Alignment, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
+	DMibSuppressUndefinedSanitizer void *fg_AllocAlignedWithSizeDebug(umint &_Size, umint _Alignment, DMibStaticStorage ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
 	{
 		return g_CrossModule.m_fAllocAlignedWithSizeDebug(&g_CrossModule, _Size, _Alignment, _pFile, _Line, _Flags);
 	}
 
-	DMibSuppressUndefinedSanitizer void *fg_AllocAlignedDebug(umint _Size, umint _Alignment, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
+	DMibSuppressUndefinedSanitizer void *fg_AllocAlignedDebug(umint _Size, umint _Alignment, DMibStaticStorage ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags)
 	{
 		return g_CrossModule.m_fAllocAlignedWithSizeDebug(&g_CrossModule, _Size, _Alignment, _pFile, _Line, _Flags);
 	}
 
-	DMibSuppressUndefinedSanitizer void *fg_ReallocDebug(void *_pMemory, umint &_Size, umint _OldSize, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags, EAllocationFlag _AllocFlags)
+	DMibSuppressUndefinedSanitizer void *fg_ReallocDebug
+		(
+			void *_pMemory
+			, umint &_Size
+			, umint _OldSize
+			, DMibStaticStorage ch8 const *_pFile
+			, aint _Line
+			, EHeapDebugFlag _Flags
+			, EAllocationFlag _AllocFlags
+		)
 	{
 		return g_CrossModule.m_fReallocDebug(&g_CrossModule, _pMemory, _Size, _OldSize, _pFile, _Line, _Flags, _AllocFlags);
 	}
 
-	DMibSuppressUndefinedSanitizer void *fg_ResizeDebug(void *_pMemory, umint &_Size, umint _OldSize, ch8 const *_pFile, aint _Line, EHeapDebugFlag _Flags, EAllocationFlag _AllocFlags)
+	DMibSuppressUndefinedSanitizer void *fg_ResizeDebug
+		(
+			void *_pMemory
+			, umint &_Size
+			, umint _OldSize
+			, DMibStaticStorage ch8 const *_pFile
+			, aint _Line
+			, EHeapDebugFlag _Flags
+			, EAllocationFlag _AllocFlags
+		)
 	{
 		return g_CrossModule.m_fResizeDebug(&g_CrossModule, _pMemory, _Size, _OldSize, _pFile, _Line, _Flags, _AllocFlags);
 	}
@@ -419,7 +473,7 @@ namespace NMib::NMemory
 	DMibSuppressUndefinedSanitizer only_parameters_aliased malloc_like void *CAllocator_NonTrackedHeap::f_AllocWithSizeDebug
 		(
 			umint &_Size
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags
 			, EAllocationFlag _AllocFlags
@@ -434,7 +488,7 @@ namespace NMib::NMemory
 			void *_pMemory
 			, umint &_Size
 			, umint _OldSize
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags
 			, EAllocationFlag _AllocFlags
@@ -449,7 +503,7 @@ namespace NMib::NMemory
 			void *_pMemory
 			, umint &_Size
 			, umint _OldSize
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags
 			, EAllocationFlag _AllocFlags
@@ -463,7 +517,7 @@ namespace NMib::NMemory
 		(
 			umint &_Size
 			, umint _Alignment
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags
 			, EAllocationFlag _AllocFlags
@@ -522,7 +576,7 @@ namespace NMib::NMemory
 			umint _Size
 			, umint _Alignment
 			, DMibRunsGivenFunctionInPlace NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor
-			, ch8 const *_pFile
+			, DMibStaticStorage ch8 const *_pFile
 			, aint _Line
 			, EHeapDebugFlag _Flags
 			, EAllocationFlag _AllocFlags
