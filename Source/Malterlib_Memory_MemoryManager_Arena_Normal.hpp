@@ -649,11 +649,11 @@ namespace NMib::NMemory
 							this->f_OnCheckFree((uint8 *)(pAlloc + 1), AlignedSize - sizeof(*pAlloc), EMemoryManagerCheckFlag_Default);
 					}
 
-					umint SlabStart = fg_AlignDown((umint)pAlloc, t_CParams::mc_SlabSize);
-					auto Offset = ((umint)pAlloc - SlabStart) / t_CParams::mc_SubSlabSize;
+					uint8 *pSlabStart = fg_AlignDown((uint8 *)pAlloc, t_CParams::mc_SlabSize);
+					auto Offset = umint((uint8 *)pAlloc - pSlabStart) / t_CParams::mc_SubSlabSize;
 					umint iAlloc = t_CParams::fs_DivideBySlabMultiplier(Offset, SubIndex);
 
-					uint8 *pEndOfSlab = (uint8 *)SlabStart + t_CParams::mc_SlabSize;
+					uint8 *pEndOfSlab = pSlabStart + t_CParams::mc_SlabSize;
 					CMemoryManagerSlabSharedPostfixHeader *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
 					TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 
@@ -676,9 +676,9 @@ namespace NMib::NMemory
 						{
 							umint SubSlabMultiplier = t_CParams::mc_SlabTypeInfo[SubIndex].m_SubSlabMutiplier;
 
-							umint BaseAddress = SlabStart + iAlloc * SubSlabMultiplier * t_CParams::mc_SubSlabSize;
+							uint8 *pBase = pSlabStart + iAlloc * SubSlabMultiplier * t_CParams::mc_SubSlabSize;
 
-							pAlloc = (CMemoryManagerSubSlab_NormalLink *)(BaseAddress + ((((umint)pAlloc - BaseAddress) / AlignedSize) * AlignedSize));
+							pAlloc = (CMemoryManagerSubSlab_NormalLink *)(pBase + (umint((uint8 *)pAlloc - pBase) / AlignedSize) * AlignedSize);
 						}
 					}
 #endif
@@ -1025,11 +1025,11 @@ namespace NMib::NMemory
 								this->f_OnCheckFree((uint8 *)(pAlloc + 1), AlignedSize - sizeof(*pAlloc), EMemoryManagerCheckFlag_Default);
 						}
 
-						umint SlabStart = fg_AlignDown((umint)pAlloc, t_CParams::mc_SlabSize);
-						auto Offset = ((umint)pAlloc - SlabStart) / t_CParams::mc_SubSlabSize;
+						uint8 *pSlabStart = fg_AlignDown((uint8 *)pAlloc, t_CParams::mc_SlabSize);
+						auto Offset = umint((uint8 *)pAlloc - pSlabStart) / t_CParams::mc_SubSlabSize;
 						umint iAlloc = t_CParams::fs_DivideBySlabMultiplier(Offset, SubIndex);
 
-						uint8 *pEndOfSlab = (uint8 *)SlabStart + t_CParams::mc_SlabSize;
+						uint8 *pEndOfSlab = pSlabStart + t_CParams::mc_SlabSize;
 						CMemoryManagerSlabSharedPostfixHeader *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
 						TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 
@@ -1052,9 +1052,9 @@ namespace NMib::NMemory
 							{
 								umint SubSlabMultiplier = t_CParams::mc_SlabTypeInfo[SubIndex].m_SubSlabMutiplier;
 
-								umint BaseAddress = SlabStart + iAlloc * SubSlabMultiplier * t_CParams::mc_SubSlabSize;
+								uint8 *pBase = pSlabStart + iAlloc * SubSlabMultiplier * t_CParams::mc_SubSlabSize;
 
-								pAlloc = (CMemoryManagerSubSlab_NormalLink *)(BaseAddress + ((((umint)pAlloc - BaseAddress) / AlignedSize) * AlignedSize));
+								pAlloc = (CMemoryManagerSubSlab_NormalLink *)(pBase + (umint((uint8 *)pAlloc - pBase) / AlignedSize) * AlignedSize);
 							}
 						}
 #endif
