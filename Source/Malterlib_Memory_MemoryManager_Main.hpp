@@ -635,12 +635,12 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	inline_always umint TCMemoryManager<t_CParams>::f_SizeInline(void const *_pMemory) const
 	{
-		uint8 *pEndOfSlab = fg_AlignUp((uint8 *)_pMemory + 1, t_CParams::mc_SlabSize);
-		CMemoryManagerSlabSharedPostfixHeader *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
+		uint8 const *pEndOfSlab = fg_AlignUp((uint8 const *)_pMemory + 1, t_CParams::mc_SlabSize);
+		CMemoryManagerSlabSharedPostfixHeader const *pHeader = (CMemoryManagerSlabSharedPostfixHeader const *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
 
 		if (pHeader->f_GetMagic() == NPrivate::fg_CalcMagic(pEndOfSlab, mp_Magic))
 		{
-			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
+			TCMemoryManagerSlabShared<t_CParams> const *pSlab = (TCMemoryManagerSlabShared<t_CParams> const *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 			return pSlab->m_pArena->f_Size(_pMemory, pSlab);
 		}
 
@@ -670,12 +670,12 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	TCMemoryManager<t_CParams> *TCMemoryManager<t_CParams>::f_GetMemoryManager(void const *_pMemory)
 	{
-		uint8 *pEndOfSlab = fg_AlignUp((uint8 *)_pMemory + 1, t_CParams::mc_SlabSize);
-		CMemoryManagerSlabSharedPostfixHeader *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
+		uint8 const *pEndOfSlab = fg_AlignUp((uint8 const *)_pMemory + 1, t_CParams::mc_SlabSize);
+		CMemoryManagerSlabSharedPostfixHeader const *pHeader = (CMemoryManagerSlabSharedPostfixHeader const *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
 
 		if (pHeader->f_GetMagic() == NPrivate::fg_CalcMagic(pEndOfSlab, mp_Magic))
 		{
-			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
+			TCMemoryManagerSlabShared<t_CParams> const *pSlab = (TCMemoryManagerSlabShared<t_CParams> const *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 			return pSlab->m_pMemoryManager;
 		}
 
@@ -698,12 +698,12 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	inline_always umint TCMemoryManager<t_CParams>::f_TrySize(void const *_pMemory) const
 	{
-		uint8 *pEndOfSlab = fg_AlignUp((uint8 *)_pMemory + 1, t_CParams::mc_SlabSize);
-		CMemoryManagerSlabSharedPostfixHeader *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
+		uint8 const *pEndOfSlab = fg_AlignUp((uint8 const *)_pMemory + 1, t_CParams::mc_SlabSize);
+		CMemoryManagerSlabSharedPostfixHeader const *pHeader = (CMemoryManagerSlabSharedPostfixHeader const *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
 
 		if (pHeader->f_GetMagic() == NPrivate::fg_CalcMagic(pEndOfSlab, mp_Magic))
 		{
-			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
+			TCMemoryManagerSlabShared<t_CParams> const *pSlab = (TCMemoryManagerSlabShared<t_CParams> const *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 			return pSlab->m_pArena->f_Size(_pMemory, pSlab);
 		}
 
@@ -726,12 +726,12 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	fp32 TCMemoryManager<t_CParams>::f_Overhead(void const *_pMemory)
 	{
-		uint8 *pEndOfSlab = fg_AlignUp((uint8 *)_pMemory + 1, t_CParams::mc_SlabSize);
-		CMemoryManagerSlabSharedPostfixHeader *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
+		uint8 const *pEndOfSlab = fg_AlignUp((uint8 const *)_pMemory + 1, t_CParams::mc_SlabSize);
+		CMemoryManagerSlabSharedPostfixHeader const *pHeader = (CMemoryManagerSlabSharedPostfixHeader const *)(pEndOfSlab - sizeof(CMemoryManagerSlabSharedPostfixHeader));
 
 		if (pHeader->f_GetMagic() == NPrivate::fg_CalcMagic(pEndOfSlab, mp_Magic))
 		{
-			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
+			TCMemoryManagerSlabShared<t_CParams> const *pSlab = (TCMemoryManagerSlabShared<t_CParams> const *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 			return pSlab->m_pArena->f_Overhead(_pMemory, pSlab);
 		}
 
