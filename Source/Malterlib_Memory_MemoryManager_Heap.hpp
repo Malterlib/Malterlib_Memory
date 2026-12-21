@@ -607,7 +607,7 @@ namespace NMib::NMemory
 	{
 		DMibLock(*this);
 
-		uint8 *pMem = (uint8 *)_pMemory;
+		uint8 const *pMem = (uint8 const *)_pMemory;
 		auto *pBlock = _pChunk->mp_Blocks.f_FindEqual(pMem);
 
 		DMibFastCheck(pBlock);
@@ -638,7 +638,7 @@ namespace NMib::NMemory
 	fp32 TCMemoryManagerArenaHeap<t_CParams>::f_Overhead(void const *_pMemory, TCMemoryManagerArenaHeapChunk<t_CParams> const *_pChunk) const
 	{
 		DMibLock(*this);
-		uint8 *pMem = (uint8 *)_pMemory;
+		uint8 const *pMem = (uint8 const *)_pMemory;
 		auto *pBlock = _pChunk->mp_Blocks.f_FindEqual(pMem);
 
 		DMibFastCheck(pBlock);
