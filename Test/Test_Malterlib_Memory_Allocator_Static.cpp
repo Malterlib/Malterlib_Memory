@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include <Mib/Memory/Allocators/Default>
+#include <Mib/Memory/Allocators/Secure>
+
+// Every member function is compiled, also those that nothing calls, so that the compiler's warnings see them
+template struct NMib::NMemory::TCAllocator_Placement<8>;
+template struct NMib::NMemory::TCAllocator_Static<64>;
+template struct NMib::NMemory::TCAllocator_Secure<NMib::NMemory::CAllocator_Heap>;
+template struct NMib::NMemory::TCAllocator_AutoDestroy<NMib::NMemory::TCAllocator_Static<64>>;
+template struct NMib::NMemory::TCAllocator_AutoDestroyStatic<NMib::NMemory::CAllocator_Heap>;
 
 namespace
 {

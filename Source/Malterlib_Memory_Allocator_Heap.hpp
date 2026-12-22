@@ -733,7 +733,8 @@ namespace NMib::NMemory
 	template <umint t_AllocSize>
 	only_parameters_aliased malloc_like void *TCAllocator_Placement<t_AllocSize>::f_Realloc(void *_pMem, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 	{
-		DMibFastCheck(false);
+		DMibPDebugBreak; // Not supported
+		return nullptr;
 	}
 
 	template <umint t_AllocSize>
@@ -750,13 +751,15 @@ namespace NMib::NMemory
 		)
 		-> void *
 	{
-		DMibFastCheck(false);
+		DMibPDebugBreak; // Not supported
+		return nullptr;
 	}
 
 	template <umint t_AllocSize>
 	only_parameters_aliased void *TCAllocator_Placement<t_AllocSize>::f_Resize(void *_pMem, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 	{
-		DMibFastCheck(false);
+		DMibPDebugBreak; // Not supported
+		return nullptr;
 	}
 
 	template <umint t_AllocSize>
@@ -773,7 +776,8 @@ namespace NMib::NMemory
 		)
 		-> void *
 	{
-		DMibFastCheck(false);
+		DMibPDebugBreak; // Not supported
+		return nullptr;
 	}
 
 	template <umint t_AllocSize>
