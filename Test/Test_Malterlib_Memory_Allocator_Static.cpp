@@ -153,6 +153,48 @@ namespace
 			};
 		};
 
+		DMibTestSuite("NoOldSize")
+		{
+			// The way back finds the size of the block itself, and the block is freed without one
+			auto fTestNoOldSize = [](auto &&_fChangeSize)
+				{
+					TCAllocator_Static<c_StorageSize> Allocator;
+
+					umint LargeSize = c_StorageSize * 4;
+					void *pLarge = Allocator.f_AllocWithSize(LargeSize);
+
+					umint SmallSize = c_StorageSize;
+					void *pSmall = _fChangeSize(Allocator, pLarge, SmallSize);
+					DMibExpectTrue(Allocator.f_IsStatic(pSmall));
+					Allocator.f_FreeNoSize(pSmall);
+				}
+			;
+
+			DMibTestCategory("Resize")
+			{
+				fTestNoOldSize
+					(
+						[](TCAllocator_Static<c_StorageSize> &_Allocator, void *_pMemory, umint &_Size)
+						{
+							return _Allocator.f_Resize(_pMemory, _Size, 0, EAllocationFlag_SizeNotNeeded);
+						}
+					)
+				;
+			};
+
+			DMibTestCategory("Realloc")
+			{
+				fTestNoOldSize
+					(
+						[](TCAllocator_Static<c_StorageSize> &_Allocator, void *_pMemory, umint &_Size)
+						{
+							return _Allocator.f_Realloc(_pMemory, _Size, 0, EAllocationFlag_SizeNotNeeded);
+						}
+					)
+				;
+			};
+		};
+
 		DMibTestSuite("Size")
 		{
 			TCAllocator_Static<c_StorageSize> Allocator;
@@ -186,6 +228,15 @@ namespace
 			void *pMemoryNoSize = Allocator.f_Alloc(c_StorageSize * 4);
 			Allocator.f_FreeNoSize(pMemoryNoSize);
 			DMibExpect(CRecordingAllocator::ms_nFreed, ==, 2);
+
+			{
+				DMibTestPath("AutoDestroy");
+				{
+					auto AutoDestroy = Allocator.f_AllocSafe(c_StorageSize * 4, 16);
+					DMibExpectFalse(Allocator.f_IsStatic(AutoDestroy.f_Get()));
+				}
+				DMibExpect(CRecordingAllocator::ms_nFreed, ==, 3);
+			}
 		};
 	}
 
