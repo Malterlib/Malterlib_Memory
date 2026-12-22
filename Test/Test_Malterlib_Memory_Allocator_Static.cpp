@@ -153,6 +153,24 @@ namespace
 			};
 		};
 
+		DMibTestSuite("Size")
+		{
+			TCAllocator_Static<c_StorageSize> Allocator;
+
+			// The storage inside the allocator isn't taken while the size of a fallback block is asked for
+			umint Size = c_StorageSize * 4;
+			void *pMemory = Allocator.f_AllocWithSize(Size);
+			DMibExpect(Allocator.f_Size(pMemory), >=, c_StorageSize * 4);
+			DMibExpect(Allocator.f_TrySize(pMemory), >=, c_StorageSize * 4);
+			Allocator.f_Free(pMemory, Size);
+
+			umint StaticSize = c_StorageSize;
+			void *pStatic = Allocator.f_AllocWithSize(StaticSize);
+			DMibExpect(Allocator.f_Size(pStatic), ==, StaticSize);
+			DMibExpect(Allocator.f_TrySize(pStatic), ==, StaticSize);
+			Allocator.f_Free(pStatic, StaticSize);
+		};
+
 		DMibTestSuite("FreeFallback")
 		{
 			// A block that doesn't fit in the storage is freed by the allocator that gave it

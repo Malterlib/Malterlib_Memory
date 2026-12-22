@@ -902,18 +902,22 @@ namespace NMib::NMemory
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
 	only_parameters_aliased inline_small umint TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_Size(void *_pBlock)
 	{
-		DMibFastCheck(mp_bAllocated);
 		if (fp_IsStatic(_pBlock))
+		{
+			DMibFastCheck(mp_bAllocated);
 			return mcp_StorageSize;
+		}
 		return t_CFallbackAllocator::f_Size(_pBlock);
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
 	only_parameters_aliased inline_small umint TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_TrySize(void *_pBlock)
 	{
-		DMibFastCheck(mp_bAllocated);
 		if (fp_IsStatic(_pBlock))
+		{
+			DMibFastCheck(mp_bAllocated);
 			return mcp_StorageSize;
+		}
 		return t_CFallbackAllocator::f_TrySize(_pBlock);
 	}
 
