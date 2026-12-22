@@ -1332,7 +1332,7 @@ namespace NMib::NMemory
 
 			return;
 		}
-		NMib::NMemory::fg_Free(_pBlock, _Size);
+		t_CFallbackAllocator::f_Free(_pBlock, _Size);
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
@@ -1347,7 +1347,7 @@ namespace NMib::NMemory
 
 			return;
 		}
-		NMib::NMemory::fg_FreeNoSize(_pBlock);
+		t_CFallbackAllocator::f_FreeNoSize(_pBlock);
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>

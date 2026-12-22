@@ -18,6 +18,30 @@ namespace
 
 	constexpr umint c_StorageSize = 64;
 
+	struct CRecordingAllocator : public CAllocator_Heap
+	{
+		DMibNamedAsMemberFunction static void f_Free(void *_pBlock, umint _Size);
+		DMibNamedAsMemberFunction static void f_FreeNoSize(void *_pBlock);
+
+		static constexpr bool mc_bIsDefault = false;
+
+		static umint ms_nFreed;
+	};
+
+	void CRecordingAllocator::f_Free(void *_pBlock, umint _Size)
+	{
+		++ms_nFreed;
+		CAllocator_Heap::f_Free(_pBlock, _Size);
+	}
+
+	void CRecordingAllocator::f_FreeNoSize(void *_pBlock)
+	{
+		++ms_nFreed;
+		CAllocator_Heap::f_FreeNoSize(_pBlock);
+	}
+
+	umint CRecordingAllocator::ms_nFreed = 0;
+
 	struct CAllocator_Static_Tests : public NTest::CTest
 	{
 		void f_DoTests();
@@ -127,6 +151,23 @@ namespace
 			{
 				fTestRealloc(true);
 			};
+		};
+
+		DMibTestSuite("FreeFallback")
+		{
+			// A block that doesn't fit in the storage is freed by the allocator that gave it
+			CRecordingAllocator::ms_nFreed = 0;
+
+			TCAllocator_Static<c_StorageSize, 16, CRecordingAllocator> Allocator;
+
+			umint Size = c_StorageSize * 4;
+			void *pMemory = Allocator.f_AllocWithSize(Size);
+			Allocator.f_Free(pMemory, Size);
+			DMibExpect(CRecordingAllocator::ms_nFreed, ==, 1);
+
+			void *pMemoryNoSize = Allocator.f_Alloc(c_StorageSize * 4);
+			Allocator.f_FreeNoSize(pMemoryNoSize);
+			DMibExpect(CRecordingAllocator::ms_nFreed, ==, 2);
 		};
 	}
 
