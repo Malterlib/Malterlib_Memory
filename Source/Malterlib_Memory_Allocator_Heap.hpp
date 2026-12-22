@@ -1238,6 +1238,7 @@ namespace NMib::NMemory
 #endif
 			void *pMem = t_CFallbackAllocator::f_AllocWithSize(_Size, _AllocFlags, _NumaNode);
 			fg_MemCopy(pMem, fp_GetStatic(), fg_Min(_Size, mcp_StorageSize));
+			return pMem;
 		}
 		else
 		{
@@ -1283,6 +1284,7 @@ namespace NMib::NMemory
 #endif
 			void *pMem = t_CFallbackAllocator::f_AllocWithSizeDebug(_Size, _pFile, _Line, _Flags, _AllocFlags, _NumaNode);
 			fg_MemCopy(pMem, fp_GetStatic(), fg_Min(_Size, mcp_StorageSize));
+			return pMem;
 		}
 		else
 		{
