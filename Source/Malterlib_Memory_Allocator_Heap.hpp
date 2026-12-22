@@ -1150,6 +1150,10 @@ namespace NMib::NMemory
 					t_CFallbackAllocator::f_Free(_pMem, _OldSize);
 				else
 					t_CFallbackAllocator::f_FreeNoSize(_pMem);
+#if DMibEnableSafeCheck > 0
+				DMibFastCheck(!mp_bAllocated);
+				mp_bAllocated = true;
+#endif
 				_Size = mcp_StorageSize;
 				return fp_GetStatic();
 			}
@@ -1194,6 +1198,10 @@ namespace NMib::NMemory
 					t_CFallbackAllocator::f_Free(_pMem, _OldSize);
 				else
 					t_CFallbackAllocator::f_FreeNoSize(_pMem);
+#if DMibEnableSafeCheck > 0
+				DMibFastCheck(!mp_bAllocated);
+				mp_bAllocated = true;
+#endif
 				_Size = mcp_StorageSize;
 				return fp_GetStatic();
 			}
@@ -1238,6 +1246,10 @@ namespace NMib::NMemory
 				void *pMem = fp_GetStatic();
 				fg_MemCopy(pMem, _pMem, fg_Min(_Size, OldSize));
 				t_CFallbackAllocator::f_Free(_pMem, OldSize);
+#if DMibEnableSafeCheck > 0
+				DMibFastCheck(!mp_bAllocated);
+				mp_bAllocated = true;
+#endif
 				return pMem;
 			}
 			return t_CFallbackAllocator::f_Resize(_pMem, _Size, _OldSize, _AllocFlags, _NumaNode);
@@ -1284,6 +1296,10 @@ namespace NMib::NMemory
 				void *pMem = fp_GetStatic();
 				fg_MemCopy(pMem, _pMem, fg_Min(_Size, OldSize));
 				t_CFallbackAllocator::f_Free(_pMem, OldSize);
+#if DMibEnableSafeCheck > 0
+				DMibFastCheck(!mp_bAllocated);
+				mp_bAllocated = true;
+#endif
 				return pMem;
 			}
 			return t_CFallbackAllocator::f_ResizeDebug(_pMem, _Size, _OldSize, _pFile, _Line, _Flags, _AllocFlags, _NumaNode);
