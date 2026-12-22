@@ -601,7 +601,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_AllocSize>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Placement<t_AllocSize>::f_AllocWithSizeDebug
+	only_parameters_aliased inline_small auto TCAllocator_Placement<t_AllocSize>::f_AllocWithSizeDebug
 		(
 			umint &_Size
 			, ch8 const *_pFile
@@ -617,7 +617,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_AllocSize>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Placement<t_AllocSize>::f_AllocDebug
+	only_parameters_aliased inline_small auto TCAllocator_Placement<t_AllocSize>::f_AllocDebug
 		(
 			umint _Size
 			, ch8 const *_pFile
@@ -633,27 +633,21 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_AllocSize>
-	only_parameters_aliased malloc_like inline_small void *TCAllocator_Placement<t_AllocSize>::f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
+	only_parameters_aliased inline_small void *TCAllocator_Placement<t_AllocSize>::f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 	{
 		fp_DoCheck(_Size);
 		return mp_pPointer;
 	}
 
 	template <umint t_AllocSize>
-	only_parameters_aliased malloc_like inline_small void *TCAllocator_Placement<t_AllocSize>::f_Alloc(umint _Size, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
+	only_parameters_aliased inline_small void *TCAllocator_Placement<t_AllocSize>::f_Alloc(umint _Size, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 	{
 		fp_DoCheck(_Size);
 		return mp_pPointer;
 	}
 
 	template <umint t_AllocSize>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Placement<t_AllocSize>::f_AllocAlignedWithSize
-		(
-			umint &_Size
-			, umint _Alignment
-			, EAllocationFlag _AllocFlags
-			, ENumaNode _NumaNode
-		)
+	only_parameters_aliased inline_small auto TCAllocator_Placement<t_AllocSize>::f_AllocAlignedWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 		-> void *
 	{
 		fp_DoCheck(_Size);
@@ -662,7 +656,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_AllocSize>
-	only_parameters_aliased malloc_like inline_small void *TCAllocator_Placement<t_AllocSize>::f_AllocAligned(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
+	only_parameters_aliased inline_small void *TCAllocator_Placement<t_AllocSize>::f_AllocAligned(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 	{
 		fp_DoCheck(_Size);
 		DMibFastCheck(((umint)mp_pPointer & (_Alignment - 1)) == 0);
@@ -825,7 +819,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	malloc_like void *TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::fp_GetStatic()
+	void *TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::fp_GetStatic()
 	{
 		return &mp_Storage;
 	}
@@ -959,7 +953,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocWithSizeDebug
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocWithSizeDebug
 		(
 			umint &_Size
 			, ch8 const *_pFile
@@ -983,7 +977,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocDebug
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocDebug
 		(
 			umint _Size
 			, ch8 const *_pFile
@@ -999,7 +993,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocWithSize
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocWithSize
 		(
 			umint &_Size
 			, EAllocationFlag _AllocFlags
@@ -1020,12 +1014,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_Alloc
-		(
-			umint _Size
-			, EAllocationFlag _AllocFlags
-			, ENumaNode _NumaNode
-		)
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_Alloc(umint _Size, EAllocationFlag _AllocFlags, ENumaNode _NumaNode)
 		-> void *
 	{
 		if (_Size <= mcp_StorageSize)
@@ -1041,7 +1030,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocAlignedWithSize
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocAlignedWithSize
 		(
 			umint &_Size
 			, umint _Alignment
@@ -1064,7 +1053,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocAligned
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_AllocAligned
 		(
 			umint _Size
 			, umint _Alignment
@@ -1128,7 +1117,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_Realloc
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_Realloc
 		(
 			void *_pMem
 			, umint &_Size
@@ -1169,7 +1158,7 @@ namespace NMib::NMemory
 	}
 
 	template <umint t_StaticStorage, umint t_Alignment, typename t_CFallbackAllocator>
-	only_parameters_aliased malloc_like inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_ReallocDebug
+	only_parameters_aliased inline_small auto TCAllocator_Static<t_StaticStorage, t_Alignment, t_CFallbackAllocator>::f_ReallocDebug
 		(
 			void *_pMem
 			, umint &_Size

@@ -552,7 +552,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static bool f_CanProtect();
 		DMibNamedAsMemberFunction static bool f_DeterministicSize();
 		DMibNamedAsMemberFunction only_parameters_aliased static void f_Protect(void *_pMem, umint _Size, uaint _Protect);
-		DMibFreshStorage only_parameters_aliased malloc_like auto f_AllocWithSizeDebug
+		only_parameters_aliased auto f_AllocWithSizeDebug
 			(
 				umint &_Size
 				, DMibStaticStorage ch8 const *_pFile
@@ -563,7 +563,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibFreshStorage only_parameters_aliased malloc_like auto f_AllocDebug
+		only_parameters_aliased auto f_AllocDebug
 			(
 				umint _Size
 				, DMibStaticStorage ch8 const *_pFile
@@ -574,41 +574,14 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibFreshStorage only_parameters_aliased malloc_like void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibFreshStorage only_parameters_aliased malloc_like void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibFreshStorage only_parameters_aliased malloc_like auto f_AllocAlignedWithSize
-			(
-				umint &_Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
+		only_parameters_aliased void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased auto f_AllocAlignedWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default)
 			-> void *
 		;
-		DMibFreshStorage only_parameters_aliased malloc_like void *f_AllocAligned
-			(
-				umint _Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
-		;
-		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
-			(
-				umint &_Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
-		;
-		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
-			(
-				umint _Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
-		;
+		only_parameters_aliased void *f_AllocAligned(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 		only_parameters_aliased void f_AllocBatch
 			(
@@ -737,7 +710,7 @@ namespace NMib::NMemory
 		bool f_CanProtect();
 		bool f_DeterministicSize();
 		only_parameters_aliased void f_Protect(void *_pMem, umint _Size, uaint _Protect);
-		DMibFreshStorage only_parameters_aliased malloc_like auto f_AllocWithSizeDebug
+		only_parameters_aliased auto f_AllocWithSizeDebug
 			(
 				umint &_Size
 				, DMibStaticStorage ch8 const *_pFile
@@ -748,7 +721,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibFreshStorage only_parameters_aliased malloc_like auto f_AllocDebug
+		only_parameters_aliased auto f_AllocDebug
 			(
 				umint _Size
 				, DMibStaticStorage ch8 const *_pFile
@@ -759,25 +732,12 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibFreshStorage only_parameters_aliased malloc_like void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibFreshStorage only_parameters_aliased malloc_like void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		DMibFreshStorage only_parameters_aliased malloc_like auto f_AllocAlignedWithSize
-			(
-				umint &_Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
+		only_parameters_aliased void *f_AllocWithSize(umint &_Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased auto f_AllocAlignedWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default)
 			-> void *
 		;
-		DMibFreshStorage only_parameters_aliased malloc_like void *f_AllocAligned
-			(
-				umint _Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
-		;
+		only_parameters_aliased void *f_AllocAligned(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
 		only_parameters_aliased void f_AllocBatch
 			(
 				umint _Size
@@ -799,17 +759,10 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		only_parameters_aliased malloc_like auto f_Realloc
-			(
-				void *_pMem
-				, umint &_Size
-				, umint _OldSize
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
+		only_parameters_aliased auto f_Realloc(void *_pMem, umint &_Size, umint _OldSize, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default)
 			-> void *
 		;
-		only_parameters_aliased malloc_like auto f_ReallocDebug
+		only_parameters_aliased auto f_ReallocDebug
 			(
 				void *_pMem
 				, umint &_Size
@@ -840,22 +793,8 @@ namespace NMib::NMemory
 		only_parameters_aliased void f_Decommit(void *_pMem, umint _Size);
 		only_parameters_aliased void f_Free(void *_pBlock, umint _Size);
 		only_parameters_aliased void f_FreeNoSize(void *_pBlock);
-		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafeWithSize
-			(
-				umint &_Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
-		;
-		only_parameters_aliased DMibFreshStorage CAutoDestroy f_AllocSafe
-			(
-				umint _Size
-				, umint _Alignment
-				, EAllocationFlag _AllocFlags = EAllocationFlag_None
-				, ENumaNode _NumaNode = ENumaNode_Default
-			)
-		;
+		only_parameters_aliased CAutoDestroy f_AllocSafeWithSize(umint &_Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
+		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 
 		static constexpr aint mc_CanBeStatic = true;
@@ -863,7 +802,7 @@ namespace NMib::NMemory
 
 	private:
 		bool fp_IsStatic(void const *_pBlock) const;
-		malloc_like void *fp_GetStatic();
+		void *fp_GetStatic();
 
 		static constexpr umint mcp_StorageSize = (t_StaticStorage + t_Alignment - 1) & ~umint(t_Alignment - 1);
 
