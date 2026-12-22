@@ -125,7 +125,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_Realloc
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_Realloc
 			(
 				void *_pMem
 				, umint &_Size
@@ -135,7 +135,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_ReallocDebug
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static malloc_like auto f_ReallocDebug
 			(
 				void *_pMem
 				, umint &_Size
@@ -148,7 +148,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static auto f_Resize
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static auto f_Resize
 			(
 				void *_pMem
 				, umint &_Size
@@ -158,7 +158,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction inline_always only_parameters_aliased static auto f_ResizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction inline_always only_parameters_aliased static auto f_ResizeDebug
 			(
 				void *_pMem
 				, umint &_Size

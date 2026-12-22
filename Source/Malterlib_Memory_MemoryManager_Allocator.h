@@ -29,7 +29,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction static inline_small bool f_CanProtect();
 		DMibNamedAsMemberFunction static inline_small bool f_DeterministicSize();
 		DMibNamedAsMemberFunction only_parameters_aliased static inline_small void f_Protect(void *_pMem, umint _Size, uaint _Protect);
-		only_parameters_aliased return_not_aliased inline_small auto f_AllocWithSizeDebug
+		DMibFreshStorage only_parameters_aliased return_not_aliased inline_small auto f_AllocWithSizeDebug
 			(
 				umint &_Size
 				, DMibStaticStorage ch8 const *_pFile
@@ -40,7 +40,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		only_parameters_aliased return_not_aliased inline_small auto f_AllocDebug
+		DMibFreshStorage only_parameters_aliased return_not_aliased inline_small auto f_AllocDebug
 			(
 				umint _Size
 				, DMibStaticStorage ch8 const *_pFile
@@ -51,7 +51,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		only_parameters_aliased return_not_aliased inline_small auto f_AllocWithSize
+		DMibFreshStorage only_parameters_aliased return_not_aliased inline_small auto f_AllocWithSize
 			(
 				umint &_Size
 				, EAllocationFlag _AllocFlags = EAllocationFlag_None
@@ -59,8 +59,14 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		only_parameters_aliased return_not_aliased inline_small void *f_Alloc(umint _Size, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
-		only_parameters_aliased return_not_aliased inline_small auto f_AllocAlignedWithSize
+		DMibFreshStorage only_parameters_aliased return_not_aliased inline_small void *f_Alloc
+			(
+				umint _Size
+				, EAllocationFlag _AllocFlags = EAllocationFlag_None
+				, ENumaNode _NumaNode = ENumaNode_Default
+			)
+		;
+		DMibFreshStorage only_parameters_aliased return_not_aliased inline_small auto f_AllocAlignedWithSize
 			(
 				umint &_Size
 				, umint _Alignment
@@ -69,7 +75,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		only_parameters_aliased return_not_aliased inline_small auto f_AllocAligned
+		DMibFreshStorage only_parameters_aliased return_not_aliased inline_small auto f_AllocAligned
 			(
 				umint _Size
 				, umint _Alignment

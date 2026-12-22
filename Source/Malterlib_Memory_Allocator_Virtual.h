@@ -120,7 +120,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static void *f_Realloc
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_Realloc
 			(
 				void *_pMem
 				, umint &_Size
@@ -129,7 +129,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static auto f_ReallocDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_ReallocDebug
 			(
 				void *_pMem
 				, umint &_Size
@@ -142,7 +142,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static void *f_Resize
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_Resize
 			(
 				void *_pMem
 				, umint &_Size
@@ -151,7 +151,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static auto f_ResizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_ResizeDebug
 			(
 				void *_pMem
 				, umint &_Size
@@ -311,7 +311,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static void *f_Realloc
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_Realloc
 			(
 				void *_pMem
 				, umint &_Size
@@ -320,7 +320,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static auto f_ReallocDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_ReallocDebug
 			(
 				void *_pMem
 				, umint &_Size
@@ -333,7 +333,7 @@ namespace NMib::NMemory
 			)
 			-> void *
 		;
-		DMibNamedAsMemberFunction static void *f_Resize
+		DMibFreshStorage DMibNamedAsMemberFunction static void *f_Resize
 			(
 				void *_pMem
 				, umint &_Size
@@ -342,7 +342,7 @@ namespace NMib::NMemory
 				, ENumaNode _NumaNode = ENumaNode_Default
 			)
 		;
-		DMibNamedAsMemberFunction static auto f_ResizeDebug
+		DMibFreshStorage DMibNamedAsMemberFunction static auto f_ResizeDebug
 			(
 				void *_pMem
 				, umint &_Size
