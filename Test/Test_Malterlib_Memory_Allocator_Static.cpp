@@ -25,7 +25,7 @@ namespace
 	using namespace NMib;
 	using namespace NMib::NMemory;
 
-	constexpr umint c_StorageSize = 64;
+	constexpr umint gc_StorageSize = 64;
 
 	struct CRecordingAllocator : public CAllocator_Heap
 	{
@@ -62,7 +62,7 @@ namespace
 		{
 			auto fTestResize = [](bool _bDebug)
 				{
-					TCAllocator_Static<c_StorageSize> Allocator;
+					TCAllocator_Static<gc_StorageSize> Allocator;
 
 					auto fResize = [&](void *_pMemory, umint &_Size, umint _OldSize) -> void *
 						{
@@ -73,37 +73,37 @@ namespace
 						}
 					;
 
-					umint StaticSize = c_StorageSize;
+					umint StaticSize = gc_StorageSize;
 					uint8 *pStatic = (uint8 *)Allocator.f_AllocWithSize(StaticSize);
 					DMibAssertTrue(Allocator.f_IsStatic(pStatic));
-					for (umint iByte = 0; iByte < c_StorageSize; ++iByte)
+					for (umint iByte = 0; iByte < gc_StorageSize; ++iByte)
 						pStatic[iByte] = uint8(iByte + 1);
 
 					// Growing beyond the storage inside the allocator moves the content to a new block
-					umint LargeSize = c_StorageSize * 4;
+					umint LargeSize = gc_StorageSize * 4;
 					uint8 *pLarge = (uint8 *)fResize(pStatic, LargeSize, StaticSize);
 					DMibAssertTrue(pLarge != nullptr);
 					DMibExpectFalse(Allocator.f_IsStatic(pLarge));
-					DMibExpect(LargeSize, >=, c_StorageSize * 4);
+					DMibExpect(LargeSize, >=, gc_StorageSize * 4);
 
 					umint nEqualLarge = 0;
-					for (umint iByte = 0; iByte < c_StorageSize; ++iByte)
+					for (umint iByte = 0; iByte < gc_StorageSize; ++iByte)
 						nEqualLarge += pLarge[iByte] == uint8(iByte + 1) ? 1 : 0;
-					DMibExpect(nEqualLarge, ==, c_StorageSize);
+					DMibExpect(nEqualLarge, ==, gc_StorageSize);
 
 					// Shrinking moves it back
-					umint SmallSize = c_StorageSize;
+					umint SmallSize = gc_StorageSize;
 					uint8 *pSmall = (uint8 *)fResize(pLarge, SmallSize, LargeSize);
 					DMibExpectTrue(Allocator.f_IsStatic(pSmall));
 
 					umint nEqualSmall = 0;
-					for (umint iByte = 0; iByte < c_StorageSize; ++iByte)
+					for (umint iByte = 0; iByte < gc_StorageSize; ++iByte)
 						nEqualSmall += pSmall[iByte] == uint8(iByte + 1) ? 1 : 0;
-					DMibExpect(nEqualSmall, ==, c_StorageSize);
+					DMibExpect(nEqualSmall, ==, gc_StorageSize);
 
 					// The storage is taken again, so it can be freed, and given out once more after that
 					Allocator.f_Free(pSmall, SmallSize);
-					umint AgainSize = c_StorageSize;
+					umint AgainSize = gc_StorageSize;
 					void *pAgain = Allocator.f_AllocWithSize(AgainSize);
 					DMibExpectTrue(Allocator.f_IsStatic(pAgain));
 					Allocator.f_Free(pAgain, AgainSize);
@@ -125,7 +125,7 @@ namespace
 		{
 			auto fTestRealloc = [](bool _bDebug)
 				{
-					TCAllocator_Static<c_StorageSize> Allocator;
+					TCAllocator_Static<gc_StorageSize> Allocator;
 
 					auto fRealloc = [&](void *_pMemory, umint &_Size, umint _OldSize) -> void *
 						{
@@ -136,15 +136,15 @@ namespace
 						}
 					;
 
-					umint StaticSize = c_StorageSize;
+					umint StaticSize = gc_StorageSize;
 					void *pStatic = Allocator.f_AllocWithSize(StaticSize);
 
-					umint LargeSize = c_StorageSize * 4;
+					umint LargeSize = gc_StorageSize * 4;
 					void *pLarge = fRealloc(pStatic, LargeSize, StaticSize);
 					DMibAssertTrue(pLarge != nullptr);
 					DMibExpectFalse(Allocator.f_IsStatic(pLarge));
 
-					umint SmallSize = c_StorageSize;
+					umint SmallSize = gc_StorageSize;
 					void *pSmall = fRealloc(pLarge, SmallSize, LargeSize);
 					DMibExpectTrue(Allocator.f_IsStatic(pSmall));
 					Allocator.f_Free(pSmall, SmallSize);
@@ -167,12 +167,12 @@ namespace
 			// The way back finds the size of the block itself, and the block is freed without one
 			auto fTestNoOldSize = [](auto &&_fChangeSize)
 				{
-					TCAllocator_Static<c_StorageSize> Allocator;
+					TCAllocator_Static<gc_StorageSize> Allocator;
 
-					umint LargeSize = c_StorageSize * 4;
+					umint LargeSize = gc_StorageSize * 4;
 					void *pLarge = Allocator.f_AllocWithSize(LargeSize);
 
-					umint SmallSize = c_StorageSize;
+					umint SmallSize = gc_StorageSize;
 					void *pSmall = _fChangeSize(Allocator, pLarge, SmallSize);
 					DMibExpectTrue(Allocator.f_IsStatic(pSmall));
 					Allocator.f_FreeNoSize(pSmall);
@@ -183,7 +183,7 @@ namespace
 			{
 				fTestNoOldSize
 					(
-						[](TCAllocator_Static<c_StorageSize> &_Allocator, void *_pMemory, umint &_Size)
+						[](TCAllocator_Static<gc_StorageSize> &_Allocator, void *_pMemory, umint &_Size)
 						{
 							return _Allocator.f_Resize(_pMemory, _Size, 0, EAllocationFlag_SizeNotNeeded);
 						}
@@ -195,7 +195,7 @@ namespace
 			{
 				fTestNoOldSize
 					(
-						[](TCAllocator_Static<c_StorageSize> &_Allocator, void *_pMemory, umint &_Size)
+						[](TCAllocator_Static<gc_StorageSize> &_Allocator, void *_pMemory, umint &_Size)
 						{
 							return _Allocator.f_Realloc(_pMemory, _Size, 0, EAllocationFlag_SizeNotNeeded);
 						}
@@ -206,16 +206,16 @@ namespace
 
 		DMibTestSuite("Size")
 		{
-			TCAllocator_Static<c_StorageSize> Allocator;
+			TCAllocator_Static<gc_StorageSize> Allocator;
 
 			// The storage inside the allocator isn't taken while the size of a fallback block is asked for
-			umint Size = c_StorageSize * 4;
+			umint Size = gc_StorageSize * 4;
 			void *pMemory = Allocator.f_AllocWithSize(Size);
-			DMibExpect(Allocator.f_Size(pMemory), >=, c_StorageSize * 4);
-			DMibExpect(Allocator.f_TrySize(pMemory), >=, c_StorageSize * 4);
+			DMibExpect(Allocator.f_Size(pMemory), >=, gc_StorageSize * 4);
+			DMibExpect(Allocator.f_TrySize(pMemory), >=, gc_StorageSize * 4);
 			Allocator.f_Free(pMemory, Size);
 
-			umint StaticSize = c_StorageSize;
+			umint StaticSize = gc_StorageSize;
 			void *pStatic = Allocator.f_AllocWithSize(StaticSize);
 			DMibExpect(Allocator.f_Size(pStatic), ==, StaticSize);
 			DMibExpect(Allocator.f_TrySize(pStatic), ==, StaticSize);
@@ -227,21 +227,21 @@ namespace
 			// A block that doesn't fit in the storage is freed by the allocator that gave it
 			CRecordingAllocator::ms_nFreed = 0;
 
-			TCAllocator_Static<c_StorageSize, 16, CRecordingAllocator> Allocator;
+			TCAllocator_Static<gc_StorageSize, 16, CRecordingAllocator> Allocator;
 
-			umint Size = c_StorageSize * 4;
+			umint Size = gc_StorageSize * 4;
 			void *pMemory = Allocator.f_AllocWithSize(Size);
 			Allocator.f_Free(pMemory, Size);
 			DMibExpect(CRecordingAllocator::ms_nFreed, ==, 1);
 
-			void *pMemoryNoSize = Allocator.f_Alloc(c_StorageSize * 4);
+			void *pMemoryNoSize = Allocator.f_Alloc(gc_StorageSize * 4);
 			Allocator.f_FreeNoSize(pMemoryNoSize);
 			DMibExpect(CRecordingAllocator::ms_nFreed, ==, 2);
 
 			{
 				DMibTestPath("AutoDestroy");
 				{
-					auto AutoDestroy = Allocator.f_AllocSafe(c_StorageSize * 4, 16);
+					auto AutoDestroy = Allocator.f_AllocSafe(gc_StorageSize * 4, 16);
 					DMibExpectFalse(Allocator.f_IsStatic(AutoDestroy.f_Get()));
 				}
 				DMibExpect(CRecordingAllocator::ms_nFreed, ==, 3);
