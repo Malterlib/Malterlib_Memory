@@ -95,7 +95,7 @@ namespace NMib::NMemory
 		};
 
 		TCMemoryManagerSlabShared(uint32 _SlabType, TCMemoryManagerArena<t_CParams> *_pArena, uint8 _nCommittedHeaderSubSlabs);
-		virtual ~TCMemoryManagerSlabShared();
+		virtual ~TCMemoryManagerSlabShared() = default;
 
 		virtual aint f_FindFreeBitAndSet(umint _Level) = 0;
 		[[nodiscard]] virtual bool f_SetBitFree(umint _Level, umint _Bit) = 0;

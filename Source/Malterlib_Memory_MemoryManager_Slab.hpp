@@ -28,11 +28,6 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	TCMemoryManagerSlabShared<t_CParams>::~TCMemoryManagerSlabShared()
-	{
-	}
-
-	template <typename t_CParams>
 	umint TCMemoryManagerSlabShared<t_CParams>::f_GetNumSubSlabs() const
 	{
 		return t_CParams::mc_NumSubSlabs[m_SlabType];
