@@ -823,7 +823,7 @@ namespace NMib::NMemory
 		TCAllocator_FunctorDeleter &operator = (TCAllocator_FunctorDeleter const &_Other);
 		TCAllocator_FunctorDeleter &operator = (TCAllocator_FunctorDeleter &&_Other);
 		t_CDeleterType &f_GetDeleter();
-		t_CDeleterType const &f_GetDeleter() const;
+		DMibReturnsPart() t_CDeleterType const &f_GetDeleter() const;
 
 	private:
 		t_CDeleterType mp_Deleter;
