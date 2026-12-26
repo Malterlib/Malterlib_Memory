@@ -556,7 +556,6 @@ namespace NMib::NMemory
 				EHeapDebugFlag m_Flags;
 				umint m_Alignment;
 				umint m_RequestedSize;
-				NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const *m_pFunctor;
 			};
 
 			CFunctorOptions Options;
@@ -565,7 +564,6 @@ namespace NMib::NMemory
 			Options.m_pFile = _pFile;
 			Options.m_Line = _Line;
 			Options.m_Flags = _Flags;
-			Options.m_pFunctor = &_fFunctor;
 			Options.m_Alignment = _Alignment;
 			Options.m_RequestedSize = _Size;
 
@@ -577,7 +575,7 @@ namespace NMib::NMemory
 				(
 					Size
 					, _Alignment
-					, [&Options](void *_pAlloc, umint _Size)
+					, [&Options, &_fFunctor](void *_pAlloc, umint _Size)
 					{
 						umint PreBytes = NPrivate::fg_AlignAllocationSizeOrThrow
 							(
@@ -613,7 +611,7 @@ namespace NMib::NMemory
 						if (PostBytes)
 							CParams::fs_FillGuard(pMemory + PreBytes + RetSize, t_COptions::mc_nPostGuardBytes);
 
-						return (*Options.m_pFunctor)(pMemory + PreBytes, RetSize);
+						return _fFunctor(pMemory + PreBytes, RetSize);
 					}
 				)
 			;
@@ -623,24 +621,15 @@ namespace NMib::NMemory
 
 		if constexpr (t_COptions::mc_bFillAllocated)
 		{
-			struct CFunctorOptions
-			{
-				NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const *m_pFunctor;
-			};
-
-			CFunctorOptions Options;
-
-			Options.m_pFunctor = &_fFunctor;
-
 			CSuper::f_AllocBatch
 				(
 					_Size
 					, _Alignment
-					, [&Options](void *_pAlloc, umint _Size)
+					, [&_fFunctor](void *_pAlloc, umint _Size)
 					{
 						uint8 *pMemory = (uint8 *)_pAlloc;
 						CParams::fs_FillAllocated(pMemory, _Size);
-						return (*Options.m_pFunctor)(pMemory, _Size);
+						return _fFunctor(pMemory, _Size);
 					}
 				)
 			;

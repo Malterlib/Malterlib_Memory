@@ -89,12 +89,10 @@ namespace NMib::NMemory
 		{
 			umint m_RequestedSize;
 			umint m_Alignment;
-			NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const *m_pFunctor;
 		};
 
 		CFunctorOptions Options;
 
-		Options.m_pFunctor = &_fFunctor;
 		Options.m_RequestedSize = _Size;
 		Options.m_Alignment = _Alignment;
 
@@ -102,12 +100,13 @@ namespace NMib::NMemory
 			(
 				_Size
 				, _Alignment
-				, [this, &Options](void *_pAlloc, umint _Size)
+				, [this, &Options, &_fFunctor](void *_pAlloc, umint _Size)
 				{
 					(void)this;
+					(void)Options;
 					DMibMemoryGoingToReportScope(this, true);
 					DMibMemoryReportAlloc(this, mp_pName, _pAlloc, Options.m_Alignment, Options.m_RequestedSize, _Size, this->f_Overhead(_pAlloc), nullptr);
-					return (*Options.m_pFunctor)(_pAlloc, _Size);
+					return _fFunctor(_pAlloc, _Size);
 				}
 			)
 		;
@@ -131,7 +130,6 @@ namespace NMib::NMemory
 			EHeapDebugFlag m_Flags;
 			umint m_RequestedSize;
 			umint m_Alignment;
-			NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const *m_pFunctor;
 		};
 
 		CFunctorOptions Options;
@@ -139,7 +137,6 @@ namespace NMib::NMemory
 		Options.m_pFile = _pFile;
 		Options.m_Line = _Line;
 		Options.m_Flags = _Flags;
-		Options.m_pFunctor = &_fFunctor;
 		Options.m_RequestedSize = _Size;
 		Options.m_Alignment = _Alignment;
 
@@ -147,12 +144,13 @@ namespace NMib::NMemory
 			(
 				_Size
 				, _Alignment
-				, [this, &Options](void *_pAlloc, umint _Size)
+				, [this, &Options, &_fFunctor](void *_pAlloc, umint _Size)
 				{
 					(void)this;
+					(void)Options;
 					DMibMemoryGoingToReportScope(this, true);
 					DMibMemoryReportAlloc(this, mp_pName, _pAlloc, Options.m_Alignment, Options.m_RequestedSize, _Size, this->f_Overhead(_pAlloc), nullptr);
-					return (*Options.m_pFunctor)(_pAlloc, _Size);
+					return _fFunctor(_pAlloc, _Size);
 				}
 				, _pFile
 				, _Line
@@ -384,14 +382,12 @@ namespace NMib::NMemory
 		{
 			umint m_RequestedSize;
 			umint m_Alignment;
-			NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const *m_pFunctor;
 		};
 
 		CFunctorOptions Options;
 
 		_Alignment = fg_Max(_Alignment, sizeof(void *) * 2, alignof(CPreBlockData));
 
-		Options.m_pFunctor = &_fFunctor;
 		umint HeaderSize = NPrivate::fg_AlignAllocationSizeOrThrow(sizeof(CPreBlockData), _Alignment);
 		Options.m_RequestedSize = NPrivate::fg_AddAllocationSizeOrThrow(NPrivate::fg_AlignAllocationSizeOrThrow(_Size, _Alignment), HeaderSize);
 		Options.m_Alignment = _Alignment;
@@ -400,7 +396,7 @@ namespace NMib::NMemory
 			(
 				Options.m_RequestedSize
 				, _Alignment
-				, [this, &Options](void *_pAlloc, umint _Size)
+				, [this, &Options, &_fFunctor](void *_pAlloc, umint _Size)
 				{
 					DMibMemoryGoingToReportScope(this, true);
 
@@ -428,7 +424,7 @@ namespace NMib::NMemory
 							, &pPreBlock->m_AllocationInfo
 						)
 					;
-					return (*Options.m_pFunctor)(pRet, Size);
+					return _fFunctor(pRet, Size);
 				}
 			)
 		;
