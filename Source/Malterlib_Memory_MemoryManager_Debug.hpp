@@ -346,12 +346,25 @@ namespace NMib::NMemory
 				)
 			;
 
-			f_EnumAllocations
+			fp_EnumAllocations
 				(
-					[&]
-					(uint8 *_pMemory, umint _Size, CMibCodeAddress *_pStackTrace, umint _nStackTrace, ch8 const *_pFile, uint32 _Line, EHeapDebugFlag _Flags, umint _ThreadID, umint _AllocID)
+					[&](uint8 *_pMemory, CPreBlock *_pPreBlock, CParams::CNotifier::CAllocInfo &_AllocInfo)
 					{
-						[[maybe_unused]] bool bWasCreated = Allocations(_AllocID, CLocalAllocInfo{_pMemory, _Size, _pStackTrace, _nStackTrace, _pFile, _Line, _Flags, _ThreadID})
+						[[maybe_unused]] bool bWasCreated = Allocations
+							(
+								_AllocInfo.m_AllocID
+								, CLocalAllocInfo
+								{
+									(uint8 *)(_pPreBlock + 1)
+									, _pPreBlock->m_Size
+									, _AllocInfo.m_CallStack
+									, _AllocInfo.m_nCallStack
+									, _pPreBlock->m_pFile
+									, _pPreBlock->m_Line
+									, _pPreBlock->m_Flags
+									, _pPreBlock->m_ThreadID
+								}
+							)
 							.f_WasCreated()
 						;
 						DMibFastCheck(bWasCreated);
