@@ -124,7 +124,7 @@ namespace NMib::NMemory
 		TCMemoryManagerSubSlabDataType<t_CParams> *f_GetSubSlabDataType();
 		TCMemoryManagerSubSlabDataAlloc<t_CParams> *f_GetSubSlabDataAlloc();
 
-		uint8 const *f_GetSlabStart() const;
+		DMibUnverified DMibReturnsReachable() uint8 const *f_GetSlabStart() const;
 		TCMemoryManagerSubSlabDataType<t_CParams> const *f_GetSubSlabDataType() const;
 		TCMemoryManagerSubSlabDataAlloc<t_CParams> const *f_GetSubSlabDataAlloc() const;
 
