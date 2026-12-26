@@ -140,3 +140,18 @@ The things cleaned up are:
 
 This deferred cleanup scheme can significantly increase performance as it allows the non-cleaned up things act as a cache, while still optimally decreasing application memory usage to a minimum over time.
 
+Measuring resident memory
+==========================
+
+Run the Memory performance tests with `--test -g Performance -m` to see memory counters for each allocator. Add `-p` for timings.
+
+On Linux, `Max resident size` is the kernel's high-water mark. It can include pages released with `MADV_FREE` that remain
+resident. With `-m`, the tests sample each child process through `/proc/<pid>/smaps_rollup` and report sampled maxima in MiB.
+
+* `Resident size` includes all resident pages.
+* `LazyFree` counts resident pages the kernel reports as marked for lazy reclamation.
+* `RSS minus LazyFree` subtracts those pages in each sample before taking the maximum. This estimate includes allocator
+  overhead and other resident mappings.
+
+Sampling can miss short peaks. Missing counters are omitted. For timing comparisons, run `-p` without `-m` to avoid the
+cost of walking the child's page tables.

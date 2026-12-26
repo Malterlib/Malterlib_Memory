@@ -1619,10 +1619,15 @@ namespace
 			NMib::NThread::CEvent Exited;
 			Exited.f_ResetSignaled();
 
+			ETestReportFlag ReportFlags = fg_TestReportFlags();
+			bool bMemoryOnly = (ReportFlags & ETestReportFlag_DetailedMemory) && !(ReportFlags & ETestReportFlag_DetailedPerformance);
 			auto fAddStats = [&](NMib::NProcess::CProcessStatistics const &_Stats)
 				{
 					for (auto iStatistic = _Stats.m_Statistics.f_GetIterator(); iStatistic; ++iStatistic)
 					{
+						if (bMemoryOnly && iStatistic->m_Unit != NMib::NProcess::EProcessStatUnit_Bytes)
+							continue;
+
 						fp64 Value = iStatistic->m_Value;
 						NMib::NStr::CStr Name = iStatistic.f_GetKey();
 						switch (iStatistic->m_Unit)
@@ -1709,13 +1714,6 @@ namespace
 
 								fAddStats(ExecutionStats);
 								fAddStats(MemoryStats);
-								/*
-								for (auto Iter = MemoryStats.m_Statistics.f_GetIterator(); Iter; ++Iter)
-								{
-									if (Iter.f_GetKey() == "Peak working set size")
-										MemoryResult.m_AllAllocations.m_BytesMaxAlloc = CTestStats(fp64(*Iter));
-									MemoryResult.m_PerAllocationType[Iter.f_GetKey()].m_BytesMaxAlloc = CTestStats(fp64(*Iter));
-								}*/
 							}
 							Exited.f_SetSignaled();
 						}
@@ -1751,6 +1749,15 @@ namespace
 
 			while (true)
 			{
+#ifdef DPlatformFamily_Linux
+				// Reading smaps_rollup walks the child's page tables and can perturb timing-only runs.
+				if (!(ReportFlags & ETestReportFlag_DetailedMemory))
+				{
+					Exited.f_Wait();
+
+					break;
+				}
+#endif
 				try
 				{
 					auto ThisStat = pProcessLaunch->f_GetMemoryStatistics();
