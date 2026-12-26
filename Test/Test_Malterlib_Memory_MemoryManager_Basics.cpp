@@ -31,6 +31,12 @@ namespace
 		};
 
 		template <typename t_CParams>
+		struct TCParamsNoBlockCache : public TCParamsNoCleanup<t_CParams>
+		{
+			static constexpr bool mc_bCacheBlocks = false;
+		};
+
+		template <typename t_CParams>
 		struct TCParamsBackgroundTest : public t_CParams
 		{
 			static constexpr uint32 mc_BackgroundCleanupLifetime = 1;
@@ -848,6 +854,174 @@ namespace
 			DMibTest(DMibExpr(Results.m_AllAllocations.m_BytesAlloc.m_Average) == DMibExpr(Results.m_AllAllocations.m_BytesFree.m_Average));
 #endif
 		};
+
+		if constexpr (CParams::mc_bHasSizeClassMap)
+		{
+			DMibTestSuite("Size classes without block caching")
+			{
+				using CDirectParams = TCMemoryManagerParams<TCParamsNoBlockCache<tf_CParams>>;
+				static_assert(CDirectParams::mc_bHasSizeClassMap && !CDirectParams::mc_bCacheBlocks);
+
+				TCMemoryManager<CDirectParams> Manager{CMemoryManagerConfig()};
+				auto Checkout = Manager.f_CheckoutForce();
+
+				// Check both sides of each class boundary independently of the size lookup table.
+				for (umint Level = 32; Level <= 8192; Level *= 2)
+				{
+					for (umint iClass = 0; iClass < 8; ++iClass)
+					{
+						umint Size = Level + iClass * (Level / 8);
+						umint NextSize = Size + Level / 8;
+						umint Requested = Size + 1;
+						void *pBlock = Manager.f_AllocWithSize(Requested);
+
+						DMibTest(DMibExpr(Manager.f_SizePadded(Size)) == DMibExpr(Size))(ETestFlag_Aggregated);
+						DMibTest(DMibExpr(Requested) == DMibExpr(NextSize))(ETestFlag_Aggregated);
+						DMibTest(DMibExpr(Manager.f_Size(pBlock)) == DMibExpr(NextSize))(ETestFlag_Aggregated);
+
+						Manager.f_FreeNoSize(pBlock);
+					}
+				}
+
+				Manager.f_GarbageCollect(true);
+
+				DMibExpect(Manager.f_GetNumUsedSlabs(), ==, umint(0));
+			};
+		}
+
+		if constexpr (CParams::mc_bHasSizeClassMap)
+		{
+			DMibTestSuite("Pointers inside slabs")
+			{
+				TCMemoryManager<CParamsNoCleanup> Manager{CMemoryManagerConfig()};
+				auto Checkout = Manager.f_CheckoutForce();
+
+				// Fill whole slabs of each type. Their headers differ in size, so a recycled slab has its page map where another type had other metadata.
+				umint nWrong = 0;
+				for (umint iPass = 0; iPass < 2; ++iPass)
+				{
+					for (umint iClass = 0; iClass < 8; ++iClass)
+					{
+						umint Size = CParamsNoCleanup::mc_SubSlabSize * (16 + iClass * 2);
+						void *Blocks[CParamsNoCleanup::mc_MaxNumSubSlabs / 16];
+						for (auto &pBlock : Blocks)
+							pBlock = Manager.f_Alloc(Size);
+
+						for (auto *pBlock : Blocks)
+						{
+							for (umint Offset = 0; Offset < Size; Offset += CParamsNoCleanup::mc_SubSlabSize)
+							{
+								umint ProbedSize = Manager.f_TrySize((uint8 *)pBlock + Offset);
+								if (Offset ? ProbedSize == 0 : ProbedSize != Size)
+									++nWrong;
+							}
+						}
+
+						auto *pSlabStart = NMib::fg_AlignDown((uint8 *)Blocks[0], CParamsNoCleanup::mc_SlabSize);
+						for (umint iPage = 0; iPage < CParamsNoCleanup::mc_MaxNumSubSlabs; ++iPage)
+						{
+							if (Manager.f_TrySize(pSlabStart + iPage * CParamsNoCleanup::mc_SubSlabSize) == 0)
+								++nWrong;
+						}
+
+						for (auto *pBlock : Blocks)
+							Manager.f_FreeNoSize(pBlock);
+						Manager.f_GarbageCollect(false);
+					}
+				}
+
+				DMibExpect(nWrong, ==, umint(0));
+			};
+		}
+
+		DMibTestSuite("Reuse across size classes")
+		{
+			TCMemoryManager<CParamsNoCleanup> Manager{CMemoryManagerConfig()};
+			auto Checkout = Manager.f_CheckoutForce();
+
+			// Leave multiple classes populated across each pass, including the first size above the cache limit.
+			for (umint iPass = 0; iPass < 2; ++iPass)
+			{
+				for (umint iSize = 0; iSize <= 4097; ++iSize)
+				{
+					umint Requested = iPass ? 4097 - iSize : iSize;
+					umint Size = Requested;
+					void *pBlock = Manager.f_AllocWithSize(Size);
+
+					DMibTest(DMibExpr(Size) == DMibExpr(Manager.f_SizePadded(Requested)))(ETestFlag_Aggregated);
+					DMibTest(DMibExpr(Manager.f_Size(pBlock)) == DMibExpr(Size))(ETestFlag_Aggregated);
+
+					if (iPass)
+						Manager.f_Free(pBlock, Size);
+					else
+						Manager.f_FreeNoSize(pBlock);
+				}
+			}
+
+			// Fill a class past capacity and request the same class through the aligned API.
+			void *Blocks[80];
+			for (auto &pBlock : Blocks)
+				pBlock = Manager.f_Alloc(4096);
+			for (auto *pBlock : Blocks)
+				Manager.f_FreeNoSize(pBlock);
+
+			for (auto &pBlock : Blocks)
+			{
+				umint Size = 3841;
+				pBlock = Manager.f_AllocAlignedWithSize(Size, 4096);
+
+				DMibTest(DMibExpr(Size) == DMibExpr(4096u))(ETestFlag_Aggregated);
+				DMibTest(DMibExpr(umint(pBlock) % 4096) == DMibExpr(0u))(ETestFlag_Aggregated);
+			}
+
+			for (auto *pBlock : Blocks)
+				Manager.f_Free(pBlock, 4096);
+
+			Manager.f_GarbageCollect(true);
+
+			DMibExpect(Manager.f_GetNumUsedSlabs(), ==, umint(0));
+		};
+
+		if constexpr (CParamsNoCleanup::mc_bCacheBlocks && CParams::mc_bHasSizeClassMap)
+		{
+			DMibTestSuite("Batch reuses freed blocks")
+			{
+				TCMemoryManager<CParamsNoCleanup> Manager{CMemoryManagerConfig()};
+				auto Checkout = Manager.f_CheckoutForce();
+
+				NMib::NContainer::TCSet<void *> Freed;
+				void *Blocks[64];
+				for (auto &pBlock : Blocks)
+				{
+					pBlock = Manager.f_Alloc(4096);
+					Freed[pBlock];
+				}
+				for (auto *pBlock : Blocks)
+					Manager.f_FreeNoSize(pBlock);
+
+				umint nBlocks = 0;
+				umint nReused = 0;
+				Manager.f_AllocBatch
+					(
+						4096
+						, 1
+						, [&](void *_pAlloc, umint _Size) -> bool
+						{
+							if (Freed.f_FindEqual(_pAlloc) && _Size == 4096)
+								++nReused;
+							Blocks[nBlocks++] = _pAlloc;
+
+							return nBlocks < 64;
+						}
+					)
+				;
+
+				for (auto *pBlock : Blocks)
+					Manager.f_FreeNoSize(pBlock);
+
+				DMibExpect(nReused, ==, umint(64));
+			};
+		}
 
 		DMibTestSuite("All sizes batch")
 		{

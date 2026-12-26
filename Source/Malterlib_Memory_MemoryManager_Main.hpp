@@ -700,7 +700,7 @@ namespace NMib::NMemory
 		if (pHeader->f_GetMagic() == NPrivate::fg_CalcMagic(pEndOfSlab, mp_Magic))
 		{
 			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
-			return pSlab->m_pArena->f_Size(_pMemory, pSlab);
+			return pSlab->m_pArena->f_TrySize(_pMemory, pSlab);
 		}
 
 		{
@@ -857,15 +857,15 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_always void *TCMemoryManager<t_CParams>::f_Alloc(umint _Size)
+	inline_never void *TCMemoryManager<t_CParams>::f_Alloc(umint _Size)
 	{
-		return f_AllocAligned(_Size, 1);
+		return f_AllocAlignedInline(_Size, 1);
 	}
 
 	template <typename t_CParams>
 	inline_always void *TCMemoryManager<t_CParams>::f_AllocInline(umint _Size)
 	{
-		return f_AllocAligned(_Size, 1);
+		return f_AllocAlignedInline(_Size, 1);
 	}
 
 	template <typename t_CParams>
@@ -1005,30 +1005,55 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
+	inline_always void *TCMemoryManager<t_CParams>::fp_TryAllocCached(umint _Size)
+	{
+		if (_Size > TCMemoryManagerArena<t_CParams>::CSizeClasses::mc_MaxLookupSize) [[unlikely]]
+			return nullptr;
+
+		auto *pLocalArena = mp_LocalArena.f_TryGet();
+		if (!pLocalArena || !pLocalArena->m_pArena) [[unlikely]]
+			return nullptr;
+
+#if DMibConfig_Memory_Shims_Lightweight
+		if (fsp_ShouldTrackAlloc(pLocalArena))
+			return nullptr;
+#endif
+
+		// A cache hit calls no user code and cannot return the checkout reentrantly.
+		return pLocalArena->m_pArena->fp_TryAllocCached(_Size);
+	}
+
+	template <typename t_CParams>
 	inline_always void *TCMemoryManager<t_CParams>::f_AllocAlignedInline(umint _Size, umint _Alignment)
 	{
-		_Size = NPrivate::fg_AlignAllocationSizeOrThrow(_Size, _Alignment);
-
-		if (_Size <= t_CParams::mc_MaxSlabAllocSize) [[likely]]
+		if constexpr (TCMemoryManagerArena<t_CParams>::mcp_bCacheBlocks)
 		{
-			auto *pLocalArena = mp_LocalArena.f_TryGet();
-			if (!pLocalArena) [[unlikely]]
-				goto l_SlowPath;
-			auto &LocalArena = *pLocalArena;
-			auto ReentrantScope = LocalArena.f_Reentrant();
-			if (LocalArena.m_pArena) [[likely]]
-				return LocalArena.m_pArena->f_AllocWithSize(_Size);
-			return fp_AllocWithCheckout(_Size, LocalArena);
-		}
+			_Size = NPrivate::fg_AlignAllocationSizeOrThrow(_Size, _Alignment);
+			if (auto *pMemory = fp_TryAllocCached(_Size)) [[likely]]
+				return pMemory;
 
-	l_SlowPath:
-		return fp_AllocAlignedSlowPath(_Size, _Alignment);
+			return fp_AllocAlignedSlowPath(_Size, _Alignment);
+		}
+		else
+			return f_AllocAlignedWithSizeInline(_Size, _Alignment);
 	}
 
 	template <typename t_CParams>
 	inline_always void *TCMemoryManager<t_CParams>::f_AllocAlignedWithSizeInline(umint &_Size, umint _Alignment)
 	{
 		_Size = NPrivate::fg_AlignAllocationSizeOrThrow(_Size, _Alignment);
+
+		if constexpr (TCMemoryManagerArena<t_CParams>::mcp_bCacheBlocks)
+		{
+			if (auto *pMemory = fp_TryAllocCached(_Size)) [[likely]]
+			{
+				_Size = TCMemoryManagerArena<t_CParams>::fsp_GetAllocSize(_Size);
+
+				return pMemory;
+			}
+
+			return fp_AllocAlignedSlowPath(_Size, _Alignment);
+		}
 
 		if (_Size <= t_CParams::mc_MaxSlabAllocSize) [[likely]]
 		{
@@ -1050,6 +1075,15 @@ namespace NMib::NMemory
 	void TCMemoryManager<t_CParams>::f_AllocBatch(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
 	{
 		_Size = NPrivate::fg_AlignAllocationSizeOrThrow(_Size, _Alignment);
+
+		if constexpr (TCMemoryManagerArena<t_CParams>::mcp_bCacheBlocks)
+		{
+			while (auto *pMemory = fp_TryAllocCached(_Size))
+			{
+				if (!_fFunctor(pMemory, TCMemoryManagerArena<t_CParams>::fsp_GetAllocSize(_Size)))
+					return;
+			}
+		}
 
 		if (_Size <= t_CParams::mc_MaxSlabAllocSize) [[likely]]
 		{
@@ -1182,6 +1216,43 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
+	inline_always bool TCMemoryManager<t_CParams>::fp_TryFreeSlab(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	{
+		auto *pLocalArena = mp_LocalArena.f_TryGet();
+		if (!pLocalArena) [[unlikely]]
+			return false;
+
+		if constexpr (TCMemoryManagerArena<t_CParams>::mcp_bCacheBlocks)
+		{
+#if DMibConfig_Memory_Shims_Lightweight
+			if (fsp_ShouldTrackAlloc(pLocalArena))
+				return false;
+#endif
+
+			return pLocalArena->m_pArena == _pSlab->m_pArena && pLocalArena->m_pArena->fp_TryCacheBlock(_pMemory, _pSlab);
+		}
+		else
+		{
+			DMibMemLightweightTrack
+				(
+					{
+						if (fsp_ShouldTrackAlloc(pLocalArena))
+							pLocalArena->f_TrackFree(_pSlab->m_pArena->f_Size(_pMemory, _pSlab));
+					}
+				)
+			;
+
+			auto ReentrantScope = pLocalArena->f_Reentrant();
+			if (_pSlab->m_pArena == pLocalArena->m_pArena)
+				_pSlab->m_pArena->f_FreeThisThread(_pMemory, _pSlab);
+			else
+				_pSlab->m_pArena->f_FreeOtherThread(_pMemory, _pSlab, pLocalArena);
+
+			return true;
+		}
+	}
+
+	template <typename t_CParams>
 	inline_always void TCMemoryManager<t_CParams>::f_FreeInline(void *_pMemory, umint _Size)
 	{
 		if (!_pMemory)
@@ -1198,29 +1269,10 @@ namespace NMib::NMemory
 
 			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 
-			auto *pLocalArena = mp_LocalArena.f_TryGet();
-			if (!pLocalArena) [[unlikely]]
-				goto l_SlowPath;
-			auto &LocalArena = *pLocalArena;
-
-			DMibMemLightweightTrack
-				(
-					{
-						if (fsp_ShouldTrackAlloc(&LocalArena))
-							LocalArena.f_TrackFree(pSlab->m_pArena->f_Size(_pMemory, pSlab));
-					}
-				)
-			;
-
-			auto ReentrantScope = LocalArena.f_Reentrant();
-			if (pSlab->m_pArena == LocalArena.m_pArena)
-				pSlab->m_pArena->f_FreeThisThread(_pMemory, pSlab);
-			else
-				pSlab->m_pArena->f_FreeOtherThread(_pMemory, pSlab, &LocalArena);
-			return;
+			if (fp_TryFreeSlab(_pMemory, pSlab))
+				return;
 		}
 
-	l_SlowPath:
 		fp_FreeSlowPath(_pMemory, _Size);
 	}
 
@@ -1240,29 +1292,10 @@ namespace NMib::NMemory
 		{
 			TCMemoryManagerSlabShared<t_CParams> *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEndOfSlab - pHeader->m_SlabStartOffset);
 
-			auto *pLocalArena = mp_LocalArena.f_TryGet();
-			if (!pLocalArena) [[unlikely]]
-				goto l_SlowPath;
-			auto &LocalArena = *pLocalArena;
-
-			DMibMemLightweightTrack
-				(
-					{
-						if (fsp_ShouldTrackAlloc(&LocalArena))
-							LocalArena.f_TrackFree(pSlab->m_pArena->f_Size(_pMemory, pSlab));
-					}
-				)
-			;
-
-			auto ReentrantScope = LocalArena.f_Reentrant();
-			if (pSlab->m_pArena == LocalArena.m_pArena)
-				pSlab->m_pArena->f_FreeThisThread(_pMemory, pSlab);
-			else
-				pSlab->m_pArena->f_FreeOtherThread(_pMemory, pSlab, &LocalArena);
-			return;
+			if (fp_TryFreeSlab(_pMemory, pSlab))
+				return;
 		}
 
-	l_SlowPath:
 		fp_FreeSlowPath(_pMemory, 0);
 	}
 

@@ -196,9 +196,11 @@ namespace NMib::NMemory
 		template <typename t_CParams2>
 		friend struct TCMemoryManagerLimitedTemporaryReturn;
 
+		void *fp_TryAllocCached(umint _Size);
 		void *fp_AllocAlignedSlowPath(umint &_Size, umint _Alignment);
 		void fp_AllocBatchSlowPath(umint _Size, umint _Alignment, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor);
 
+		bool fp_TryFreeSlab(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		void fp_FreeSlowPath(void *_pMemory, umint _Size);
 
 		TCMemoryManagerNumaArena<t_CParams> *fp_GetAnyNumaArena();

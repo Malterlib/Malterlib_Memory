@@ -3665,7 +3665,7 @@ extern "C"
 			}
 			if (!pMemoryManager)
 				return 0;
-			return pMemoryManager->f_Size(_pMemory);
+			return pMemoryManager->f_TrySize(_pMemory);
 		}
 		else
 #	endif
@@ -3691,7 +3691,7 @@ extern "C"
 			}
 			if (!pMemoryManager)
 				return 0;
-			return pMemoryManager->f_Size(_pMemory);
+			return pMemoryManager->f_TrySize(_pMemory);
 		}
 #else
 		return g_OriginalFunctions.malloc_size(_pMemory);

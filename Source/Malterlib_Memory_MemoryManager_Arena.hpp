@@ -53,6 +53,8 @@ namespace NMib::NMemory
 		DMibFastCheck(mp_LockState.m_CheckoutCount.f_Load() > 0);
 		if (mp_LockState.m_CheckoutCount.f_FetchSub(1, NAtomic::gc_MemoryOrder_Relaxed) == 1)
 		{
+			fp_DrainBlockCache();
+
 			bool bNeedCleanup = fp_CheckCleanup();
 			mp_LockState.m_Lock.f_UnlockNoSanitize();
 
@@ -75,6 +77,8 @@ namespace NMib::NMemory
 	void TCMemoryManagerArena<t_CParams>::f_ReturnCheckoutLight()
 	{
 		DMibFastCheck(mp_LockState.m_CheckoutCount.f_Load() == 0); // Should not have been increased
+		fp_DrainBlockCache();
+
 		bool bNeedCleanup = false;
 		if (mp_bWantCleanup)
 			bNeedCleanup = fp_CheckCleanup();
@@ -171,6 +175,64 @@ namespace NMib::NMemory
 		return false;
 	}
 
+	// The page map and request table use the same class numbers, even when no freed blocks are retained.
+	template <typename t_CParams>
+	inline_always auto TCMemoryManagerArena<t_CParams>::fsp_SizeClasses() -> CSizeClasses const &
+	{
+		static_assert(CSizeClasses::mc_nClasses <= 256);
+		static constexpr CSizeClasses c_Table = []
+			{
+				CSizeClasses Table = {};
+				umint iRequest = 0;
+				auto fAddClass = [&](umint _iClass, umint _Size)
+					{
+						Table.m_Sizes[_iClass] = uint32(_Size);
+						while (iRequest <= _Size && iRequest <= CSizeClasses::mc_MaxLookupSize)
+							Table.m_Classes[iRequest++] = uint8(_iClass);
+					}
+				;
+
+				if constexpr (mc_bUseSmallSizes)
+				{
+					fAddClass(0, 1);
+					fAddClass(1, 2);
+					fAddClass(2, 4);
+					fAddClass(3, 8);
+					fAddClass(4, 12);
+				}
+
+				for (umint Size = t_CParams::mc_MinNormalAllocSize; Size <= t_CParams::mc_MaxSlabAllocSize;)
+				{
+					fAddClass(fsp_NormalClassIndex(Size - 1) - CSizeClasses::mc_NormalOffset, Size);
+
+					umint Granularity = (umint(1) << fg_GetHighestBitSet(Size)) / t_CParams::mc_NumSizesPerLevel;
+					Size += fg_MaxConstexpr(Granularity, t_CParams::mc_MinNormalSizeAlignment);
+				}
+
+				return Table;
+			}
+			()
+		;
+
+		static_assert(c_Table.m_Classes[CSizeClasses::mc_MaxLookupSize] + 1 == CSizeClasses::mc_nLookupClasses);
+
+		return c_Table;
+	}
+
+	template <typename t_CParams>
+	inline_always void *TCMemoryManagerArena<t_CParams>::fp_TryAllocCached(umint _Size)
+	{
+		umint iClass = fsp_SizeClasses().m_Classes[_Size];
+		auto &nBlocks = mp_BlockCache.m_Counts[iClass];
+		if (!nBlocks) [[unlikely]]
+			return nullptr;
+
+		auto *pBlock = mp_BlockCache.m_Blocks[iClass][--nBlocks];
+		DMibAnalyzerAssume(pBlock != nullptr);
+
+		return pBlock;
+	}
+
 	template <typename t_CParams>
 	inline_small void *TCMemoryManagerArena<t_CParams>::f_AllocWithSize(umint &_Size)
 	{
@@ -209,6 +271,97 @@ namespace NMib::NMemory
 	inline_small void TCMemoryManagerArena<t_CParams>::f_FreeThisThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
 		fp_FreeInline(_pMemory, _pSlab);
+	}
+
+	// Makes the checks of a regular free for a block that goes to the cache, since the regular free only sees it at a drain,
+	// when the block can already have been handed out again.
+	template <typename t_CParams>
+	inline_always void TCMemoryManagerArena<t_CParams>::fp_CheckCacheBlock(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, umint _iPage, umint _iClass)
+	{
+#if DMibEnableSafeCheck > 0
+		for (umint iBlock = 0; iBlock < mp_BlockCache.m_Counts[_iClass]; ++iBlock)
+			DMibFastCheck(mp_BlockCache.m_Blocks[_iClass][iBlock] != _pMemory); // Double free
+
+		if (_iClass < mc_nSmallSizeSlabs)
+			return;
+
+		umint SlabType = _pSlab->m_SlabType;
+		umint iSubSlab = mc_bSpecialCaseSlabType0 && SlabType == 0 ? _iPage : t_CParams::fs_DivideBySlabMultiplier(_iPage, SlabType);
+		umint SubSlabSize = t_CParams::mc_SlabTypeFast[SlabType].m_SubSlabMultiplier * t_CParams::mc_SubSlabSize;
+		uint8 *pBase = _pSlab->f_GetSlabStart() + iSubSlab * SubSlabSize;
+
+		// Cached blocks still count as allocated
+		umint nCached = 0;
+		for (umint iBlock = 0; iBlock < mp_BlockCache.m_Counts[_iClass]; ++iBlock)
+		{
+			if (umint(mp_BlockCache.m_Blocks[_iClass][iBlock]) - umint(pBase) < SubSlabSize)
+				++nCached;
+		}
+
+		DMibFastCheck(_pSlab->f_GetSubSlabDataAlloc()[iSubSlab].m_nAllocs > nCached); // Free in a sub-slab with every block freed
+
+		if constexpr (mc_bSubSlabBitmaps)
+		{
+			umint SlabBucket = (_iClass + CSizeClasses::mc_NormalOffset) >> t_CParams::mc_SizesPerLevelShift;
+			umint Index = fsp_BitmapBlockIndex(umint((uint8 *)_pMemory - pBase), SlabType, SlabBucket);
+			umint nBlocks = fsp_GetSubSlabBlocks(SlabType, SlabBucket);
+
+			DMibFastCheck(Index < nBlocks);
+			DMibFastCheck(pBase + Index * fsp_SizeClasses().m_Sizes[_iClass] == (uint8 *)_pMemory);
+
+			uint64 Word = nBlocks <= 64 ? _pSlab->m_pSubSlabFreeState[iSubSlab].m_Bits : ((uint64 *)pBase)[Index >> 6];
+			DMibFastCheck(!(Word & (uint64(1) << (Index & 63)))); // Double free
+		}
+#endif
+	}
+
+	template <typename t_CParams>
+	inline_always bool TCMemoryManagerArena<t_CParams>::fp_TryCacheBlock(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
+	{
+		umint iPage = ((umint)_pMemory & (t_CParams::mc_SlabSize - 1)) / t_CParams::mc_SubSlabSize;
+		umint iClass = _pSlab->m_ClassByPage[iPage];
+		if (iClass >= CSizeClasses::mc_nLookupClasses) [[unlikely]]
+			return false;
+
+		fp_CheckCacheBlock(_pMemory, _pSlab, iPage, iClass);
+
+		auto &Blocks = mp_BlockCache.m_Blocks[iClass];
+		auto &nBlocks = mp_BlockCache.m_Counts[iClass];
+		if (nBlocks == fg_ArraySize(Blocks)) [[unlikely]]
+			return false;
+
+		Blocks[nBlocks++] = _pMemory;
+		mp_BlockCache.m_bUsed = true;
+
+		return true;
+	}
+
+	template <typename t_CParams>
+	inline_small void TCMemoryManagerArena<t_CParams>::fp_DrainBlockCache()
+	{
+		if constexpr (mcp_bCacheBlocks)
+		{
+			if (!mp_BlockCache.m_bUsed)
+				return;
+
+			// Cached blocks still count as allocated in their sub-slabs. Return them through the regular free path
+			// before releasing the checkout or reclaiming slabs, without caching them a second time.
+			mp_BlockCache.m_bUsed = false;
+			for (umint iClass = 0; iClass < CSizeClasses::mc_nLookupClasses; ++iClass)
+			{
+				auto &nBlocks = mp_BlockCache.m_Counts[iClass];
+				while (nBlocks)
+				{
+					auto *pBlock = (uint8 *)mp_BlockCache.m_Blocks[iClass][--nBlocks];
+					auto *pEnd = fg_AlignUp(pBlock + 1, t_CParams::mc_SlabSize);
+					auto *pHeader = (CMemoryManagerSlabSharedPostfixHeader *)(pEnd - sizeof(CMemoryManagerSlabSharedPostfixHeader));
+					auto *pSlab = (TCMemoryManagerSlabShared<t_CParams> *)(pEnd - pHeader->m_SlabStartOffset);
+					DMibFastCheck(pSlab->m_pArena == this);
+
+					fp_Free(pBlock, pSlab);
+				}
+			}
+		}
 	}
 
 	template <typename t_CParams>
@@ -433,6 +586,16 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	inline_small umint TCMemoryManagerArena<t_CParams>::fsp_GetAllocSize(umint _Size)
 	{
+		if constexpr (t_CParams::mc_bHasSizeClassMap)
+		{
+			if (_Size <= CSizeClasses::mc_MaxLookupSize) [[likely]]
+			{
+				auto const &Classes = fsp_SizeClasses();
+
+				return Classes.m_Sizes[Classes.m_Classes[_Size]];
+			}
+		}
+
 		if constexpr (t_CParams::mc_bUseSmallSizes)
 		{
 			if (_Size > t_CParams::mc_SmallSizeSlabsLargestSize) [[likely]]

@@ -38,6 +38,7 @@ namespace NMib::NMemory
 		void f_FreeOtherThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena);
 		void f_FreeThisThread(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab);
 		umint f_Size(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
+		umint f_TrySize(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
 		fp32 f_Overhead(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab);
 
 		void *f_AllocWithSize(umint &_Size);
@@ -126,6 +127,30 @@ namespace NMib::NMemory
 
 		template <typename t_CParams2>
 		friend struct TCMemoryManagerThreadLocal;
+
+		struct CSizeClasses
+		{
+			// Small slab indices precede the normal classes. Normal classes preserve the bucket and sub-index bits after adding the offset.
+			static constexpr umint mc_NormalOffset = t_CParams::mc_MinNormalSlabBucket * t_CParams::mc_NumSizesPerLevel - mc_nSmallSizeSlabs;
+			static constexpr umint mc_MaxLookupSize = 4096;
+			static constexpr umint mc_nLookupClasses = gc_HighestBitSet<mc_MaxLookupSize> * t_CParams::mc_NumSizesPerLevel - mc_NormalOffset + 1;
+			static constexpr umint mc_nClasses = t_CParams::mc_NumSizeLevels * t_CParams::mc_NumSizesPerLevel - mc_NormalOffset;
+
+			uint8 m_Classes[mc_MaxLookupSize + 1];
+			uint32 m_Sizes[mc_nClasses];
+		};
+
+		struct CBlockCacheEmpty
+		{
+		};
+
+		struct CBlockCache
+		{
+			// Each size class has a separate stack. Keep the counts together to avoid touching cold stacks when draining.
+			bool m_bUsed = false;
+			uint8 m_Counts[CSizeClasses::mc_nLookupClasses] = {};
+			void *m_Blocks[CSizeClasses::mc_nLookupClasses][64];
+		};
 
 		using CMemoryManagerSubSlab_NormalLink = TCConditional
 			<
@@ -277,6 +302,13 @@ namespace NMib::NMemory
 
 		void *fp_AllocNormalUncached(CNormalFreeStoreList *_pList, CNormalFreeStoreCurrent *_pCurrent, umint _AlignedSize, umint _SubIndex, umint _SlabBucket);
 		void *fp_AllocNormal(umint &_Size);
+		static constexpr umint fsp_NormalClassIndex(umint _SizeMinus1);
+		static CSizeClasses const &fsp_SizeClasses();
+		static void fsp_NormalClass(umint _Size, umint &o_SlabBucket, umint &o_SubIndex, umint &o_AlignedSize);
+		void *fp_TryAllocCached(umint _Size);
+		bool fp_TryCacheBlock(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab);
+		void fp_CheckCacheBlock(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab, umint _iPage, umint _iClass);
+		void fp_DrainBlockCache();
 
 		// Sub-slab store helpers
 		static void fsp_GetCarveRange(uint8 *_pSubSlabStart, umint _AlignedSize, umint _SlabType, umint _SlabBucket, umint &o_StartOffset, umint &o_EndOffset);
@@ -401,6 +433,10 @@ namespace NMib::NMemory
 			()
 		;
 
+		static constexpr bool mcp_bCacheBlocks
+			= t_CParams::mc_bCacheBlocks && t_CParams::mc_bHasSizeClassMap && !mc_bEnableCallbacks && (t_CParams::mc_DeferCleanup & EDeferCleanup_Allocs) != 0
+		;
+
 		DMibMemoryManagerList_FromTemplate(TCMemoryManagerSlabShared<t_CParams>, m_Link) mp_FreeSlabs;
 #ifndef DDocumentation_Doxygen
 		DMibMemoryManagerList_FromTemplate(TCMemoryManagerSlabShared<t_CParams>, m_Link) mp_PartiallyFreeSlabs[t_CParams::mc_NumSizesPerLevel][t_CParams::mc_NumSubSlabSizeLevels];
@@ -440,5 +476,7 @@ namespace NMib::NMemory
 		bool mp_bWantNumaFreeSlabsCleanup = false;
 		bool mp_bLimitedArenas = false;
 		bool mp_bSubSlabListsDirty = false; // mc_bGlobalAddressOrder: a fast-path head insert broke the address order
+
+		DMibNoUniqueAddress TCConditional<mcp_bCacheBlocks, CBlockCache, CBlockCacheEmpty> mp_BlockCache;
 	};
 }

@@ -370,45 +370,36 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	umint TCMemoryManagerArena<t_CParams>::f_Size(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab)
 	{
-		auto SubSlab = umint((uint8 *)_pMemory - _pSlab->f_GetSlabStart()) / t_CParams::mc_SubSlabSize;
-
-		umint SlabType = _pSlab->m_SlabType;
-		auto pData = _pSlab->f_GetSubSlabDataType();
-
-		umint iSubSlab;
-		umint SlabBucket;
-
-		if constexpr (mc_bSpecialCaseSlabType0)
+		if constexpr (t_CParams::mc_bHasSizeClassMap)
 		{
-			if (SlabType > 0)
-			{
-				iSubSlab = t_CParams::fs_DivideBySlabMultiplier(SubSlab, SlabType);
-				DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
-				SlabBucket = pData[iSubSlab].m_Type;
-			}
-			else
-			{
-				iSubSlab = SubSlab;
-				DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
-				SlabBucket = pData[iSubSlab].m_Type;
-				if constexpr (mc_bUseSmallSizes)
-				{
-					if (SlabBucket < mc_nSmallSizeSlabs) [[unlikely]]
-						return fp_SizeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> const *)_pSlab, SlabBucket);
-				}
-			}
+			umint iPage = ((umint)_pMemory & (t_CParams::mc_SlabSize - 1)) / t_CParams::mc_SubSlabSize;
+
+			return fsp_SizeClasses().m_Sizes[_pSlab->m_ClassByPage[iPage]];
 		}
 		else
+			return f_TrySize(_pMemory, _pSlab);
+	}
+
+	// Takes any address in the slab. The size is that of the block only for an address in the first sub-slab of an allocated
+	// block, but it is never 0, so ownership queries can use it.
+	template <typename t_CParams>
+	umint TCMemoryManagerArena<t_CParams>::f_TrySize(void const *_pMemory, TCMemoryManagerSlabShared<t_CParams> const *_pSlab)
+	{
+		umint iPage = umint((uint8 *)_pMemory - _pSlab->f_GetSlabStart()) / t_CParams::mc_SubSlabSize;
+		umint SlabType = _pSlab->m_SlabType;
+		umint iSubSlab = mc_bSpecialCaseSlabType0 && SlabType == 0 ? iPage : t_CParams::fs_DivideBySlabMultiplier(iPage, SlabType);
+		if (iSubSlab >= _pSlab->f_GetNumSubSlabs()) [[unlikely]]
+			return 1; // The slab header
+
+		umint SlabBucket = _pSlab->f_GetSubSlabDataType()[iSubSlab].m_Type;
+		if constexpr (mc_bUseSmallSizes)
 		{
-			iSubSlab = t_CParams::fs_DivideBySlabMultiplier(SubSlab, SlabType);
-			DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
-			SlabBucket = pData[iSubSlab].m_Type;
-			if constexpr (mc_bUseSmallSizes)
-			{
-				if (SlabBucket < mc_nSmallSizeSlabs) [[unlikely]]
-					return fp_SizeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> const *)_pSlab, SlabBucket);
-			}
+			if (SlabBucket < mc_nSmallSizeSlabs) [[unlikely]]
+				return fp_SizeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> const *)_pSlab, SlabBucket);
 		}
+
+		if (SlabBucket < 2) [[unlikely]]
+			return 1; // No block has started in this sub-slab
 
 		SlabBucket -= 2;
 
@@ -447,85 +438,66 @@ namespace NMib::NMemory
 	}
 
 	template <typename t_CParams>
-	inline_always void *TCMemoryManagerArena<t_CParams>::fp_AllocNormal(umint &_Size)
+	inline_always constexpr umint TCMemoryManagerArena<t_CParams>::fsp_NormalClassIndex(umint _SizeMinus1)
 	{
-		CNormalFreeStoreList *pList;
-		umint Size;
-		umint SizeMinus1;
-		{
-			// The minimum-size clamp and the minimum alignment both fold into one OR on
-			// size-minus-one, which the class split below consumes directly
-			umint Clamped;
-			if constexpr (mc_MinAllocSize > 1)
-				Clamped = fg_Max(_Size, mc_MinAllocSize);
-			else
-				Clamped = _Size;
+		// Closed-form size class: with the level split at bit e = highest bit of
+		// size-minus-one, the top mc_SizesPerLevelShift+1 bits of size-minus-one are
+		// (1 << shift) + sub-index - 1, and the round-up to the class size and the
+		// carry from the last sub-index into the next level's index zero both fall
+		// out of the same expression. The OR of the guard bit only matters for the
+		// smallest class, where size-minus-one can sit below one full level.
+		constexpr umint c_LevelShift = t_CParams::mc_SizesPerLevelShift;
+		constexpr umint c_LevelMask = (umint(1) << c_LevelShift) - 1;
 
-			SizeMinus1 = (Clamped - 1) | (t_CParams::mc_MinNormalSizeAlignment - 1);
-			Size = SizeMinus1 + 1;
+		umint TopBit = NMib::fg_GetHighestBitSetNoZero(_SizeMinus1 | (umint(1) << c_LevelShift));
+
+		return (TopBit << c_LevelShift) + (_SizeMinus1 >> (TopBit - c_LevelShift)) - c_LevelMask;
+	}
+
+	template <typename t_CParams>
+	inline_always void TCMemoryManagerArena<t_CParams>::fsp_NormalClass(umint _Size, umint &o_SlabBucket, umint &o_SubIndex, umint &o_AlignedSize)
+	{
+		constexpr umint c_Shift = t_CParams::mc_SizesPerLevelShift;
+		constexpr umint c_Mask = t_CParams::mc_NumSizesPerLevel - 1;
+
+		if constexpr (t_CParams::mc_bHasSizeClassMap)
+		{
+			if (_Size <= CSizeClasses::mc_MaxLookupSize) [[likely]]
+			{
+				auto const &Classes = fsp_SizeClasses();
+				umint iClass = Classes.m_Classes[_Size];
+				umint ClassIndex = iClass + CSizeClasses::mc_NormalOffset;
+				o_SlabBucket = ClassIndex >> c_Shift;
+				o_SubIndex = ClassIndex & c_Mask;
+				o_AlignedSize = Classes.m_Sizes[iClass];
+
+				return;
+			}
 		}
 
-		DMibMemLightweightTrack(mp_pMemoryManager->fp_TrackAlloc(Size));
+		umint SizeMinus1 = (fg_Max(_Size, mc_MinAllocSize) - 1) | (t_CParams::mc_MinNormalSizeAlignment - 1);
+		umint ClassIndex = fsp_NormalClassIndex(SizeMinus1);
+		o_SlabBucket = ClassIndex >> c_Shift;
+		o_SubIndex = ClassIndex & c_Mask;
+		o_AlignedSize = (t_CParams::mc_NumSizesPerLevel + o_SubIndex) << (o_SlabBucket - c_Shift);
+	}
 
-		DMibFastCheck(Size >= t_CParams::mc_MinNormalAllocSize);
+	template <typename t_CParams>
+	inline_always void *TCMemoryManagerArena<t_CParams>::fp_AllocNormal(umint &_Size)
+	{
+		DMibMemLightweightTrack(mp_pMemoryManager->fp_TrackAlloc(fg_AlignUp(fg_Max(_Size, mc_MinAllocSize), t_CParams::mc_MinNormalSizeAlignment)));
 
 		umint AlignedSize;
 		umint SubIndex;
 		umint SlabBucket;
+		fsp_NormalClass(_Size, SlabBucket, SubIndex, AlignedSize);
+		DMibFastCheck(AlignedSize >= _Size);
+		DMibFastCheck(AlignedSize == (t_CParams::mc_NumSizesPerLevel + SubIndex) << (SlabBucket - t_CParams::mc_SizesPerLevelShift));
+		DMibFastCheck(AlignedSize >= t_CParams::mc_MinNormalAllocSize);
+
+		auto *pList = fp_GetNormalFreeList(SubIndex, SlabBucket, AlignedSize);
+
 		{
-			{
-				// Closed-form size class: with the level split at bit e = highest bit of
-				// size-minus-one, the top mc_SizesPerLevelShift+1 bits of size-minus-one are
-				// (1 << shift) + sub-index - 1, and the round-up to the class size and the
-				// carry from the last sub-index into the next level's index zero both fall
-				// out of the same expression. The OR of the guard bit only matters for the
-				// smallest class, where size-minus-one can sit below one full level.
-				constexpr umint c_LevelShift = t_CParams::mc_SizesPerLevelShift;
-				constexpr umint c_LevelMask = (umint(1) << c_LevelShift) - 1;
-
-				umint TopBit = NMib::fg_GetHighestBitSetNoZero(SizeMinus1 | (umint(1) << c_LevelShift));
-				umint ClassIndex = (TopBit << c_LevelShift) + (SizeMinus1 >> (TopBit - c_LevelShift)) - c_LevelMask;
-
-				SlabBucket = ClassIndex >> c_LevelShift;
-				SubIndex = ClassIndex & c_LevelMask;
-				AlignedSize = ((umint(1) << c_LevelShift) + SubIndex) << (SlabBucket - c_LevelShift);
-
-				// The class is correct exactly when it is the smallest one that fits the size
-				DMibFastCheck(AlignedSize >= Size);
-				DMibFastCheck(AlignedSize - Size < (umint(1) << (SlabBucket - c_LevelShift)));
-				DMibFastCheck(SubIndex <= c_LevelMask);
-
-				if constexpr (t_CParams::mc_bUseSmallSizes)
-				{
-					if (Size > mc_Level0SmallestSize) [[likely]]
-					{
-						DMibFastCheck(SlabBucket - 5 < mc_nNormalSizeLists);
-						DMibFastCheck(SubIndex < t_CParams::mc_NumSizesPerLevel);
-
-						pList = &mp_NormalSizeSlabs[fsp_NormalSizeClass(SlabBucket, SubIndex)];
-					}
-					else
-					{
-						umint InternalSlabBucketStart = sizeof(void *) * 2;
-						umint SlabIndex = (AlignedSize - InternalSlabBucketStart) / t_CParams::mc_MinNormalSizeAlignment;
-
-						DMibFastCheck(AlignedSize == Size);
-						DMibFastCheck(AlignedSize >= 8);
-						DMibFastCheck(SlabIndex < mc_nLevel0Lists);
-						DMibFastCheck(Size != mc_Level0SmallestSize || SlabIndex == (mc_nLevel0Lists - 1));
-
-						pList = &mp_NormalSizeSlabsLevel0[SlabIndex];
-					}
-				}
-				else
-				{
-					DMibFastCheck(SlabBucket - t_CParams::mc_MinNormalSlabBucket < mc_nNormalSizeLists);
-					DMibFastCheck(SubIndex < t_CParams::mc_NumSizesPerLevel);
-
-					pList = &mp_NormalSizeSlabs[fsp_NormalSizeClass(SlabBucket, SubIndex)];
-				}
-			}
-
 			auto &List = *pList;
 
 		l_Retry:
@@ -703,61 +675,17 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	inline_never void TCMemoryManagerArena<t_CParams>::fp_AllocNormalBatch(umint _Size, NFunction::TCFunctionNoAlloc<bool (void *_pAlloc, umint _Size)> const &_fFunctor)
 	{
-		CNormalFreeStoreList *pList;
-		umint Size;
-		if constexpr (mc_MinAllocSize > 1)
-			Size = fg_AlignUp(fg_Max(_Size, mc_MinAllocSize), t_CParams::mc_MinNormalSizeAlignment);
-		else
-			Size = fg_AlignUp(_Size, t_CParams::mc_MinNormalSizeAlignment);
-
-		DMibFastCheck(Size >= t_CParams::mc_MinNormalAllocSize);
-		DMibAnalyzerAssume(Size >= t_CParams::mc_MinNormalAllocSize);
-
 		umint AlignedSize;
 		umint SubIndex;
 		umint SlabBucket;
+		fsp_NormalClass(_Size, SlabBucket, SubIndex, AlignedSize);
+		DMibFastCheck(AlignedSize >= _Size);
+		DMibFastCheck(AlignedSize == (t_CParams::mc_NumSizesPerLevel + SubIndex) << (SlabBucket - t_CParams::mc_SizesPerLevelShift));
+		DMibFastCheck(AlignedSize >= t_CParams::mc_MinNormalAllocSize);
+
+		auto *pList = fp_GetNormalFreeList(SubIndex, SlabBucket, AlignedSize);
+
 		{
-			{
-				SlabBucket = NMib::fg_GetHighestBitSetNoZero(Size);
-				umint SlabBucketT8 = SlabBucket - t_CParams::mc_SizesPerLevelShift;
-				umint SlabBucketStart = umint(1) << SlabBucket;
-				umint SlabBucketGranularity = (umint(1) << SlabBucketT8);
-				AlignedSize = fg_AlignUp(Size, SlabBucketGranularity);
-				SubIndex = (AlignedSize - SlabBucketStart) >> SlabBucketT8;
-				SlabBucket += SubIndex >> t_CParams::mc_SizesPerLevelShift;
-				SubIndex &= (umint(1) << t_CParams::mc_SizesPerLevelShift) - 1;
-
-				if constexpr (t_CParams::mc_bUseSmallSizes)
-				{
-					if (Size > mc_Level0SmallestSize) [[likely]]
-					{
-						DMibFastCheck(SlabBucket - 5 < mc_nNormalSizeLists);
-						DMibFastCheck(SubIndex < t_CParams::mc_NumSizesPerLevel);
-
-						pList = &mp_NormalSizeSlabs[fsp_NormalSizeClass(SlabBucket, SubIndex)];
-					}
-					else
-					{
-						umint InternalSlabBucketStart = sizeof(void *) * 2;
-						umint SlabIndex = (AlignedSize - InternalSlabBucketStart) / t_CParams::mc_MinNormalSizeAlignment;
-
-						DMibFastCheck(AlignedSize == Size);
-						DMibFastCheck(AlignedSize >= 8);
-						DMibFastCheck(SlabIndex < mc_nLevel0Lists);
-						DMibFastCheck(Size != mc_Level0SmallestSize || SlabIndex == (mc_nLevel0Lists - 1));
-
-						pList = &mp_NormalSizeSlabsLevel0[SlabIndex];
-					}
-				}
-				else
-				{
-					DMibFastCheck(SlabBucket - t_CParams::mc_MinNormalSlabBucket < mc_nNormalSizeLists);
-					DMibFastCheck(SubIndex < t_CParams::mc_NumSizesPerLevel);
-
-					pList = &mp_NormalSizeSlabs[fsp_NormalSizeClass(SlabBucket, SubIndex)];
-				}
-			}
-
 			auto &List = *pList;
 
 			DMibMemLightweightTrack(auto *pLocalArena = mp_pMemoryManager->mp_LocalArena.f_TryGet());
@@ -1141,6 +1069,13 @@ namespace NMib::NMemory
 
 		DMibFastCheck(_SlabBucket + 2 <= TCMemoryManagerSubSlabDataType<t_CParams>::mc_MaxType);
 		pDataType[iAlloc].m_Type = _SlabBucket + 2;
+		if constexpr (t_CParams::mc_bHasSizeClassMap)
+		{
+			// Larger, multi-sub-slab allocations have only one block, at the beginning of the first sub-slab.
+			uint8 iClass = uint8(_SlabBucket * t_CParams::mc_NumSizesPerLevel + _SubIndex - CSizeClasses::mc_NormalOffset);
+			for (umint iPage = 0; iPage < SubSlabMultiplier; ++iPage)
+				pSlab->m_ClassByPage[iAlloc * SubSlabMultiplier + iPage] = iClass;
+		}
 
 		DMibFastCheck(pDataType[iAlloc].m_Type >= mc_nSmallSizeSlabs);
 		DMibFastCheck(pDataType[iAlloc].m_Type < t_CParams::mc_NumSizeLevels + 2);
@@ -1339,62 +1274,42 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	inline_always void TCMemoryManagerArena<t_CParams>::fp_FreeInline(void *_pMemory, TCMemoryManagerSlabShared<t_CParams> *_pSlab)
 	{
-		uint8 *pSlabStart = _pSlab->f_GetSlabStart();
-		auto SubSlab = umint((uint8 *)_pMemory - pSlabStart) / t_CParams::mc_SubSlabSize;
-
+		uint8 *pSlabStart = fg_AlignDown((uint8 *)_pMemory, t_CParams::mc_SlabSize);
+		umint iPage = umint((uint8 *)_pMemory - pSlabStart) / t_CParams::mc_SubSlabSize;
 		umint SlabType = _pSlab->m_SlabType;
-		auto pData = _pSlab->f_GetSubSlabDataType();
+		umint iSubSlab = mc_bSpecialCaseSlabType0 && SlabType == 0 ? iPage : t_CParams::fs_DivideBySlabMultiplier(iPage, SlabType);
+		DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
 
-		umint iSubSlab;
 		umint SlabBucket;
-
-		if constexpr (mc_bSpecialCaseSlabType0)
+		umint AlignedSize;
+		if constexpr (t_CParams::mc_bHasSizeClassMap)
 		{
-			if (SlabType == 0)
+			umint iClass = _pSlab->m_ClassByPage[iPage];
+			if constexpr (mc_bUseSmallSizes)
 			{
-				iSubSlab = SubSlab;
-				DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
-				SlabBucket = pData[iSubSlab].m_Type;
-				if constexpr (t_CParams::mc_bUseSmallSizes)
-				{
-					if (SlabBucket < mc_nSmallSizeSlabs) [[unlikely]]
-					{
-						fp_FreeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> *)_pSlab, SlabBucket);
-						return;
-					}
-				}
+				if (iClass < mc_nSmallSizeSlabs) [[unlikely]]
+					return fp_FreeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> *)_pSlab, iClass);
 			}
-			else
-			{
-				iSubSlab = t_CParams::fs_DivideBySlabMultiplier(SubSlab, SlabType);
-				DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
-				SlabBucket = pData[iSubSlab].m_Type;
-			}
+
+			AlignedSize = fsp_SizeClasses().m_Sizes[iClass];
+			SlabBucket = (iClass + CSizeClasses::mc_NormalOffset) >> t_CParams::mc_SizesPerLevelShift;
+			DMibFastCheck(SlabBucket + 2 == _pSlab->f_GetSubSlabDataType()[iSubSlab].m_Type);
 		}
 		else
 		{
-			iSubSlab = t_CParams::fs_DivideBySlabMultiplier(SubSlab, SlabType);
-			DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
-			SlabBucket = pData[iSubSlab].m_Type;
-			if constexpr (t_CParams::mc_bUseSmallSizes)
+			umint Type = _pSlab->f_GetSubSlabDataType()[iSubSlab].m_Type;
+			if constexpr (mc_bUseSmallSizes)
 			{
-				if (SlabBucket < mc_nSmallSizeSlabs) [[unlikely]]
-				{
-					fp_FreeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> *)_pSlab, SlabBucket);
-					return;
-				}
+				if (Type < mc_nSmallSizeSlabs) [[unlikely]]
+					return fp_FreeSmall(_pMemory, (TCMemoryManagerSlab<t_CParams, 0> *)_pSlab, Type);
 			}
+
+			SlabBucket = Type - 2;
+			AlignedSize = (t_CParams::mc_NumSizesPerLevel + SlabType) << (SlabBucket - t_CParams::mc_SizesPerLevelShift);
 		}
-
-		SlabBucket -= 2;
-
-		// The size-class list is only needed when the sub-slab has to be relisted or the block is
-		// pushed on an arena-wide list, both below, so only the block size is derived here
-		umint AlignedSize = (umint(1) << SlabBucket) + (SlabType << (SlabBucket - t_CParams::mc_SizesPerLevelShift));
 
 		DMibFastCheck(t_CParams::mc_bUseSmallSizes || SlabBucket >= t_CParams::mc_MinNormalSlabBucket);
 		DMibFastCheck(SlabType < t_CParams::mc_NumSizesPerLevel);
-		DMibFastCheck(iSubSlab < _pSlab->f_GetNumSubSlabs());
 
 		// The notifier sees the free first so a layered debug manager can report double frees
 		// before the allocator's own consistency checks trip on them

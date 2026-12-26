@@ -118,6 +118,25 @@ There is however a tradeoff here because on 32 bit architectures you only have 8
 
 Usually the main thread should always have the memory manager checked out, but you should do a temporary checkin before going into an idle wait to allow the background cleanup to run on the arena.
 
+Reusing blocks during a checkout
+---------------------------------
+
+With the default size classes, an arena can reuse up to 64 recently freed blocks per size class for allocations up to
+4,096 bytes. The cache uses the same rounded sizes as the underlying allocator. Cross-thread frees still go to the
+owning arena through its usual messaging or pending-free mechanism.
+
+Cached blocks keep their sub-slabs live until reuse or a cache drain. The arena drains the cache on final checkin,
+during full collection and under slab pressure. A long-lived checkout can therefore retain more memory between
+collections. Debug callbacks and active lightweight tracking bypass the cache.
+
+Set `MalterlibMemoryManager_BlockCache false` under `Property // Memory Manager` in `UserSettings.MSettings` to disable
+block retention in all three flavors and the Memory performance tests. The default is `true`. Custom memory managers
+can override `mc_bCacheBlocks` in their parameters.
+
+With either setting the standard size classes use a compile-time request table up to 4,096 bytes and a byte per base
+page in the slab header for size queries and frees. Disabling the cache removes the per-arena stacks. It leaves the
+size-class metadata in place. The normal calculation handles larger requests and unsupported class layouts.
+
 Background cleanups
 -------------------
 

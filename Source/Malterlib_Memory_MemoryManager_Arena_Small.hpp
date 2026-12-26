@@ -305,7 +305,8 @@ namespace NMib::NMemory
 		static_assert(CSubSlab::mc_SmallSlabIndex <= TCMemoryManagerSubSlabDataType<t_CParams>::mc_MaxType);
 
 		pFreeSlab->m_SubSlabDataType[iAlloc].m_Type = SlabIndex;
-		//DMibDTrace("Small: {}" DMibNewLine, pFreeSlab->m_SubSlabDataType[iAlloc]m_Type);
+		if constexpr (t_CParams::mc_bHasSizeClassMap)
+			pFreeSlab->m_ClassByPage[iAlloc] = uint8(SlabIndex);
 
 		CSubSlab *pSlab = new(pSlabAddress) CSubSlab();
 

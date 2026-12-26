@@ -86,6 +86,10 @@ namespace NMib::NMemory
 		{
 		};
 
+		struct CSizeClassMapEmpty
+		{
+		};
+
 		struct CRemoteFreeSummaryEmpty
 		{
 		};
@@ -133,23 +137,24 @@ namespace NMib::NMemory
 		{
 			constexpr umint c_TheoreticalSubSlabs = (t_CParams::mc_SlabSize - 1) / (t_CParams::mc_SubSlabSize * tf_SlabMultiplier);
 			constexpr umint c_RemoteFreeFixedSize = t_CParams::mc_bReapInCleanup ? DMibPMemoryCacheLineSize * 2 + ((c_TheoreticalSubSlabs + 63) / 64) * sizeof(NAtomic::TCAtomic<uint64>) : 0;
+			// Charge the variable metadata only for sub-slabs that fit alongside the fixed header.
+			constexpr umint c_PerSubSlab
+				= sizeof(TCMemoryManagerSubSlabDataType<t_CParams>) + sizeof(TCMemoryManagerSubSlabDataAlloc<t_CParams>) + mc_SubSlabListStoreEntrySize + mc_SubSlabRemoteFreeEntrySize
+			;
+
 			return
 				(
 					t_CParams::mc_SlabSize
 					-
 					(
 						sizeof(TCMemoryManagerSlabShared<t_CParams>)
-						+ sizeof(TCMemoryManagerSubSlabDataType<t_CParams>) * c_TheoreticalSubSlabs
-						+ sizeof(TCMemoryManagerSubSlabDataAlloc<t_CParams>) * c_TheoreticalSubSlabs
-						+ mc_SubSlabListStoreEntrySize * c_TheoreticalSubSlabs
-						+ mc_SubSlabRemoteFreeEntrySize * c_TheoreticalSubSlabs
 						+ c_RemoteFreeFixedSize
 						+ sizeof(NContainer::TCBitArrayPowerTwo<c_TheoreticalSubSlabs, t_CParams::mc_NumSubSlabSizeLevels, NContainer::TCBitArrayHierarchical>)
 						+ sizeof(NContainer::TCBitArrayHierarchical<c_TheoreticalSubSlabs>) * 3
 						+ sizeof(CMemoryManagerSlabSharedPostfixHeader)
 					)
 				)
-				/ (t_CParams::mc_SubSlabSize * tf_SlabMultiplier)
+				/ (t_CParams::mc_SubSlabSize * tf_SlabMultiplier + c_PerSubSlab)
 			;
 		}
 
@@ -190,6 +195,9 @@ namespace NMib::NMemory
 		DMibNoUniqueAddress TCConditional<t_CParams::mc_bReapInCleanup, CMemoryManagerSlabRemoteFreeNotify *, CRemoteFreeNotifyEmpty> m_pRemoteFreeNotify = {};
 		DMibNoUniqueAddress TCConditional<t_CParams::mc_bReapInCleanup, NAtomic::TCAtomic<uint64> *, CRemoteFreeSummaryEmpty> m_pRemoteFreeSummary = {};
 		DMibNoUniqueAddress TCConditional<t_CParams::mc_bReapInCleanup, TCSubSlabRemoteFreeStore<t_CParams> *, CSubSlabRemoteFreeEmpty> m_pSubSlabRemoteFree = {};
+
+		// A free can look up the size class by page in parallel with computing the sub-slab index.
+		DMibNoUniqueAddress TCConditional<t_CParams::mc_bHasSizeClassMap, uint8[t_CParams::mc_MaxNumSubSlabs], CSizeClassMapEmpty> m_ClassByPage;
 
 		// Keep these last so struct is aligned on pointer size
 		DMibMemoryManagerLink(TCMemoryManagerSlabShared, m_Link);

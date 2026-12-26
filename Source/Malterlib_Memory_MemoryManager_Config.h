@@ -15,14 +15,12 @@
 
 #pragma once
 
-// Owner full-release cadence matching eager owner-side arena garbage collection: with eager
-// collection (DMibConfig_Concurrency_EagerArenaGC, collect at every entry boundary) collects
-// fire far more often, so the full release runs every 128th collect to keep a similar absolute
-// release rate; the lazy heuristic (collect every 64th in-drain entry) pairs with every 16th.
-// The default follows the Concurrency define's per-platform default (eager measures ~22% slower
-// on M-series macOS); set both together to override. The MalterlibMemoryManagerFlavor build
-// property emits this define as 0 for the BlockLists flavor and for the non-Malterlib memory
-// managers.
+#ifndef DMibConfig_Memory_BlockCache
+#	define DMibConfig_Memory_BlockCache 1
+#endif
+
+// Only collections that find pending frees count toward full sub-slab release. A value of 1
+// selects every 128th collection, 0 every 16th, independent of the scheduler's check interval.
 #ifndef DMibConfig_Memory_EagerOwnerGC
 #	if defined(DArchitecture_arm64)
 #		define DMibConfig_Memory_EagerOwnerGC 0
@@ -123,6 +121,7 @@ namespace NMib::NMemory
 		static constexpr umint mc_SubSlabSize = gc_OsMaxPageSize; // Should be the page size
 		static constexpr bool mc_bRandomizeSlabHeader = false;
 		static constexpr bool mc_bBackgroundCleanup = true;
+		static constexpr bool mc_bCacheBlocks = DMibConfig_Memory_BlockCache;
 		static constexpr EDeferCleanup mc_DeferCleanup = (EDeferCleanup)(EDeferCleanup_Allocs | EDeferCleanup_Commit | EDeferCleanup_OneSizeBlocks);
 
 #if DMibPPtrBits >= 64
@@ -277,6 +276,8 @@ namespace NMib::NMemory
 			= t_CParams::mc_bAllowUnalignedFreeList ? 16 / t_CParams::mc_NumSizesPerLevel : fg_Max(16 / t_CParams::mc_NumSizesPerLevel, sizeof(void *))
 		;
 		static constexpr umint mc_MinNormalSizeAlignment = mc_MinAlignmentCalc < 4 ? 4 : mc_MinAlignmentCalc;
+
+		static constexpr bool mc_bHasSizeClassMap = !t_CParams::mc_bUseFreeBlockCounting && t_CParams::mc_NumSizesPerLevel == 8 && mc_MinNormalSizeAlignment == 4;
 
 		static constexpr umint mc_SmallSizeSlabsLargestSize = t_CParams::mc_bUseSmallSizes ? (t_CParams::mc_bUseFreeBlockCounting ? 16 : 12) : 0;
 

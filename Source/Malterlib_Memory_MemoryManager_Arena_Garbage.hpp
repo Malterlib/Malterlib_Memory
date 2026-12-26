@@ -93,6 +93,8 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	int64 TCMemoryManagerArena<t_CParams>::f_GarbageCollect(ENumaArenaCleanup &o_Cleanup, int64 _Timestamp, TCMemoryManagerThreadLocal<t_CParams> *_pLocalArena)
 	{
+		fp_DrainBlockCache();
+
 		int64 NextTimestamp = TCLimitsInt<int64>::mc_Max;
 
 		fp_SortSubSlabListsIfDirty();
@@ -279,6 +281,8 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	void TCMemoryManagerArena<t_CParams>::fp_GarbageCollectFull(bool _bRetain)
 	{
+		fp_DrainBlockCache();
+
 		fp_CheckMessages();
 		fp_SortSubSlabListsIfDirty();
 
@@ -548,6 +552,8 @@ namespace NMib::NMemory
 	template <typename t_CParams>
 	bool TCMemoryManagerArena<t_CParams>::fp_GarbageCollect(umint _SlabType)
 	{
+		fp_DrainBlockCache();
+
 		fp_CheckMessages();
 
 		if constexpr ((t_CParams::mc_DeferCleanup & EDeferCleanup_NoCleanup) != 0)
