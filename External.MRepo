@@ -1,8 +1,8 @@
 {
 	"../../External/gperftools": {
-		"Hash": "5191887e7fb5ed414b8bd26aab8229d91c35f113"
+		"Hash": "7386375cd2c6dd424ebc9fb660bae19950f5f79c"
 	},
 	"../../External/mimalloc": {
-		"Hash": "58c46e6b39f3b049eb1240192cd50c44118e84c6"
+		"Hash": "bef256f2aa0164710793b40030c1286975ae21b5"
 	}
 }
