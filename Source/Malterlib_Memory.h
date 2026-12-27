@@ -148,7 +148,7 @@ namespace NMib::NMemory
 		CAllocator_AutoDestroy();
 		CAllocator_AutoDestroy &operator = (CAllocator_AutoDestroy &&_Other);
 
-		only_parameters_aliased malloc_like void *f_Get() const;
+		only_parameters_aliased void *f_Get() const;
 		void f_Claim();
 
 		void *m_pMemory;
