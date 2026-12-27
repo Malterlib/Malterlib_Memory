@@ -138,6 +138,7 @@ namespace NMib::NMemory
 		constexpr bool operator == (CAllocator_Base const &_Right) const noexcept = default;
 
 		static constexpr bool mc_bIsDefault = false;
+		static constexpr bool mc_bGivesHeldStorage = false; // The storage it gives out is its own or was given to it
 		static constexpr aint mc_CanBeStatic = false;
 	};
 

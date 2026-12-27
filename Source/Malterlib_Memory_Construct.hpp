@@ -9,15 +9,14 @@ namespace NMib
 	// destructor that returns the size fg_DeleteObject frees with.
 	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
 	DMibFreshStorage DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+		requires (!NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
 	{
 		static_assert(sizeof(tf_CObjectType) > 0);
 		static_assert(!NTraits::cIsAbstract<tf_CObjectType> || NTraits::cHasVirtualDestructor<tf_CObjectType>);
 
-#if !(defined(DPlatformFamily_Windows) && defined(DMibSanitizerEnabled_Address))
-		if constexpr (NTraits::TCRemoveReference<tf_CAllocator>::mc_bIsDefault)
+		if constexpr (NPrivate::cConstructsWithNew<tf_CAllocator>)
 			return new tf_CObjectType(fg_Forward<tfp_CParams>(p_Params)...);
 		else
-#endif
 		{
 			umint Size = sizeof(tf_CObjectType);
 			auto Memory = fg_Forward<tf_CAllocator>(_Allocator).f_AllocSafe(Size, alignof(tf_CObjectType));
@@ -25,6 +24,19 @@ namespace NMib
 			Memory.f_Claim();
 			return pReturn;
 		}
+	}
+
+	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
+	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+		requires (NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
+	{
+		static_assert(sizeof(tf_CObjectType) > 0);
+		static_assert(!NTraits::cIsAbstract<tf_CObjectType> || NTraits::cHasVirtualDestructor<tf_CObjectType>);
+
+		auto Memory = fg_Forward<tf_CAllocator>(_Allocator).f_AllocSafe(sizeof(tf_CObjectType), alignof(tf_CObjectType));
+		auto pReturn = new(Memory.f_Get()) tf_CObjectType(fg_Forward<tfp_CParams>(p_Params)...);
+		Memory.f_Claim();
+		return pReturn;
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator>

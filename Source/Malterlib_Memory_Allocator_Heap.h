@@ -655,6 +655,7 @@ namespace NMib::NMemory
 		DMibNamedAsMemberFunction only_parameters_aliased static void f_FreeNoSize(void *_pBlock);
 
 		static constexpr aint mc_Reporting = false;
+		static constexpr bool mc_bGivesHeldStorage = true;
 		static constexpr aint mc_CanBeStatic = false;
 		static constexpr bool mc_bMethodsStatic = false;
 
@@ -797,6 +798,7 @@ namespace NMib::NMemory
 		only_parameters_aliased CAutoDestroy f_AllocSafe(umint _Size, umint _Alignment, EAllocationFlag _AllocFlags = EAllocationFlag_None, ENumaNode _NumaNode = ENumaNode_Default);
 		CAutoDestroy f_MakeSafe(void *_pMemory, umint _Size);
 
+		static constexpr bool mc_bGivesHeldStorage = true;
 		static constexpr aint mc_CanBeStatic = true;
 		static constexpr bool mc_bMethodsStatic = false;
 

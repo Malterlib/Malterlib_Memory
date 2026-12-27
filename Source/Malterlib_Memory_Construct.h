@@ -19,6 +19,24 @@ namespace NMib
 			using CType = NMib::TCConditional<NMib::NTraits::cIsVoid<t_CTypeExplicit>, t_CTypeImplicit, t_CTypeExplicit>;
 		};
 
+		// fg_ConstructObject makes the object with new and doesn't ask the allocator for storage
+		template <typename t_CAllocator>
+		concept cConstructsWithNew =
+#if defined(DPlatformFamily_Windows) && defined(DMibSanitizerEnabled_Address)
+			false
+#else
+			NTraits::TCRemoveReference<t_CAllocator>::mc_bIsDefault
+#endif
+		;
+
+		// fg_ConstructObject makes the object in storage that the allocator holds or was given, so not in new storage
+		template <typename t_CAllocator>
+		concept cConstructsInHeldStorage = !cConstructsWithNew<t_CAllocator> && requires
+			{
+				requires NTraits::TCRemoveReference<t_CAllocator>::mc_bGivesHeldStorage;
+			}
+		;
+
 #ifndef DMibPSizedDestructors
 		template <typename t_CData>
 		concept cHas_m_VirtualAllocSize = requires (t_CData const *_pData)
@@ -30,7 +48,14 @@ namespace NMib
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
-	DMibFreshStorage DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params);
+	DMibFreshStorage DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+		requires (!NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
+	;
+
+	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
+	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+		requires (NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
+	;
 
 	template <typename tf_CObjectType, typename tf_CAllocator>
 	void fg_DeleteObject(tf_CAllocator &&_Allocator, DMibEndsArgument tf_CObjectType *_pObject);
