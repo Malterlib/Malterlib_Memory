@@ -52,8 +52,9 @@ namespace NMib
 		requires (!NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
 	;
 
+	// That no live object is in the storage is the caller's duty, which the body can't show
 	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
-	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+	DMibUnverified DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
 		requires (NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
 	;
 

@@ -27,7 +27,7 @@ namespace NMib
 	}
 
 	template <typename tf_CObjectType, typename tf_CAllocator, typename ...tfp_CParams>
-	DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
+	DMibUnverified DMibSizedConstruction tf_CObjectType *fg_ConstructObject(tf_CAllocator &&_Allocator, tfp_CParams && ...p_Params)
 		requires (NPrivate::cConstructsInHeldStorage<tf_CAllocator>)
 	{
 		static_assert(sizeof(tf_CObjectType) > 0);
